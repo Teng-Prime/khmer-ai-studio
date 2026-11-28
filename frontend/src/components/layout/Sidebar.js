@@ -20,7 +20,6 @@ import {
   Clapperboard,
   Menu,
   X,
-  Radar,
 } from 'lucide-react';
 import { useState } from 'react';
 import { useAuth } from '../../hooks/useAuth';
@@ -28,7 +27,6 @@ import { useAuth } from '../../hooks/useAuth';
 const NAV_ITEMS = [
   { label: 'Dashboard', href: '/studio', icon: LayoutDashboard, exact: true },
   { label: 'Movie Discovery', href: '/studio/discovery', icon: Compass },
-  { label: 'Video Scraper & Downloader', href: '/studio/video-scraper', icon: Radar },
   { label: 'Movie Library', href: '/studio/library', icon: Library },
   { label: 'Khmer Dubbing Studio', href: '/studio/translate', icon: Languages },
   { label: 'AI Voice Studio', href: '/studio/voice-studio', icon: Mic },

@@ -8,6 +8,7 @@ const dramabox = require('./DramaBoxConnector');
 const nasaVideos = require('./NasaVideoConnector');
 const pexels = require('./PexelsVideoConnector');
 const pixabay = require('./PixabayVideoConnector');
+const hongguoduanju = require('./HongguoConnector');
 const { HtmlCatalogConnector } = require('./HtmlCatalogConnector');
 
 const AI_FILM_CATALOGS = [
@@ -32,6 +33,7 @@ class SourceManager {
       pexels,
       pixabay,
       dramabox,
+      hongguoduanju,
       tmdb,
       watchmode,
       direct_url: directUrl,
@@ -95,6 +97,8 @@ class SourceManager {
 
         for (const item of items) {
           item.sourceId = src.id || null;
+          item.source = item.source || item.sourceName || src.name;
+          item.sourceName = item.sourceName || item.source || src.name;
           try {
             const existing = await query(
               'SELECT id FROM movie_metadata WHERE source_id = ? AND external_id = ? LIMIT 1',
@@ -156,9 +160,17 @@ class SourceManager {
 
     await Promise.allSettled(tasks);
 
+    let finalResults = aggregated;
+    if (filters.importableOnly === true || filters.importableOnly === 'true') {
+      finalResults = finalResults.filter((item) => Boolean(item.permitsImport && item.downloadUrl));
+    }
+
+    // Prioritize authorized importable movies first
+    finalResults.sort((a, b) => Number(Boolean(b.permitsImport)) - Number(Boolean(a.permitsImport)));
+
     return {
-      results: aggregated,
-      total: aggregated.length,
+      results: finalResults,
+      total: finalResults.length,
       errors: sourceErrors,
     };
   }

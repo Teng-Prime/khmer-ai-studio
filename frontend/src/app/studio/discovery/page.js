@@ -31,12 +31,25 @@ export default function MovieDiscoveryPage() {
   const [year, setYear] = useState('');
   const [genre, setGenre] = useState('');
   const [person, setPerson] = useState('');
+  const [source, setSource] = useState('');
+  const [importableOnly, setImportableOnly] = useState(false);
+  const [sources, setSources] = useState([]);
 
   const [results, setResults] = useState([]);
   const [loading, setLoading] = useState(false);
   const [importingId, setImportingId] = useState(null);
   const [importedMap, setImportedMap] = useState({});
   const [dubbingId, setDubbingId] = useState(null);
+
+  useEffect(() => {
+    api
+      .get('/sources')
+      .then(({ data }) => {
+        const list = data.data || [];
+        setSources(list.filter((s) => s.is_enabled));
+      })
+      .catch(() => {});
+  }, []);
 
   const handleSearch = useCallback(async () => {
     setLoading(true);
@@ -50,6 +63,8 @@ export default function MovieDiscoveryPage() {
           year: year.trim() || undefined,
           genre: genre.trim() || undefined,
           person: person.trim() || undefined,
+          source: source || undefined,
+          importableOnly: importableOnly ? 'true' : undefined,
         },
       });
       const list = data.data?.results || data.results || data.data || [];
@@ -59,11 +74,11 @@ export default function MovieDiscoveryPage() {
     } finally {
       setLoading(false);
     }
-  }, [query, category, language, country, year, genre, person]);
+  }, [query, category, language, country, year, genre, person, source, importableOnly]);
 
   useEffect(() => {
     handleSearch();
-  }, [category]);
+  }, [category, language, source, importableOnly]);
 
   const handleImport = async (movie) => {
     const key = `${movie.sourceName || movie.source}-${movie.externalId || movie.id}`;
@@ -195,21 +210,51 @@ export default function MovieDiscoveryPage() {
         </form>
       </Card>
 
-      {/* Category Tabs */}
-      <div className="flex items-center gap-2 overflow-x-auto pb-2">
-        {DISCOVERY_CATEGORIES.map((cat) => (
+      {/* Category Tabs & Importable Filter */}
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div className="flex items-center gap-2 overflow-x-auto pb-2">
+          {DISCOVERY_CATEGORIES.map((cat) => (
+            <button
+              key={cat.id}
+              onClick={() => setCategory(cat.id)}
+              className={`px-3.5 py-2 rounded-xl text-xs font-medium whitespace-nowrap transition-all ${
+                category === cat.id
+                  ? 'bg-gradient-to-r from-[#06b6d4] to-[#3b82f6] text-white shadow-glow'
+                  : 'bg-[#111827] text-[#94a3b8] border border-[#1e2d4a] hover:text-[#f1f5f9]'
+              }`}
+            >
+              {cat.label}
+            </button>
+          ))}
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2 shrink-0 pb-2">
+          <select
+            value={source}
+            onChange={(e) => setSource(e.target.value)}
+            className="w-full sm:w-auto rounded-xl bg-[#111827] border border-[#1e2d4a] text-[#f1f5f9] px-3 py-2 text-xs outline-none"
+          >
+            <option value="">All Sources</option>
+            {sources.map((s) => (
+              <option key={s.id} value={s.name}>
+                {s.display_name} {s.permits_import ? '✓ Importable' : ''}
+              </option>
+            ))}
+          </select>
+
           <button
-            key={cat.id}
-            onClick={() => setCategory(cat.id)}
-            className={`px-3.5 py-2 rounded-xl text-xs font-medium whitespace-nowrap transition-all ${
-              category === cat.id
-                ? 'bg-gradient-to-r from-[#06b6d4] to-[#3b82f6] text-white shadow-glow'
-                : 'bg-[#111827] text-[#94a3b8] border border-[#1e2d4a] hover:text-[#f1f5f9]'
+            type="button"
+            onClick={() => setImportableOnly((v) => !v)}
+            className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-medium whitespace-nowrap transition-all border ${
+              importableOnly
+                ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/50'
+                : 'bg-[#111827] text-[#94a3b8] border-[#1e2d4a] hover:text-[#f1f5f9]'
             }`}
           >
-            {cat.label}
+            <ShieldCheck className="w-3.5 h-3.5" />
+            <span>Available to Add to Library</span>
           </button>
-        ))}
+        </div>
       </div>
 
       {/* Results Grid */}
@@ -316,7 +361,7 @@ export default function MovieDiscoveryPage() {
                         onClick={() => handleImport(movie)}
                       >
                         <Download className="w-3.5 h-3.5 text-[#06b6d4]" />
-                        <span>Import Movie</span>
+                        <span>Add to Library</span>
                       </Button>
                     )
                   ) : (

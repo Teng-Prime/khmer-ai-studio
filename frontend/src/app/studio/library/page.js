@@ -15,9 +15,10 @@ import {
   Folder,
   HardDrive,
   ExternalLink,
+  Upload,
 } from 'lucide-react';
 import toast from 'react-hot-toast';
-import api from '../../../lib/api';
+import api, { API_BASE_URL } from '../../../lib/api';
 import { LIBRARY_STATUSES } from '../../../lib/constants';
 import Card from '../../../components/ui/Card';
 import Button from '../../../components/ui/Button';
@@ -25,6 +26,7 @@ import Input from '../../../components/ui/Input';
 import Badge from '../../../components/ui/Badge';
 import Progress from '../../../components/ui/Progress';
 import Spinner from '../../../components/ui/Spinner';
+import Modal from '../../../components/ui/Modal';
 
 function formatBytes(bytes) {
   if (!bytes) return '0 MB';
@@ -45,6 +47,20 @@ export default function MovieLibraryPage() {
   const [languageFilter, setLanguageFilter] = useState('all');
   const [statusFilter, setStatusFilter] = useState('all');
   const [busyId, setBusyId] = useState(null);
+
+  const [uploadOpen, setUploadOpen] = useState(false);
+  const [localFile, setLocalFile] = useState(null);
+  const [localTitle, setLocalTitle] = useState('');
+  const [localFolder, setLocalFolder] = useState('Local Videos');
+  const [localLang, setLocalLang] = useState('auto');
+  const [uploading, setUploading] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState(0);
+
+  const [localFolderPath, setLocalFolderPath] = useState('~/Movies');
+  const [localVideos, setLocalVideos] = useState([]);
+  const [scanningFolder, setScanningFolder] = useState(false);
+  const [previewVideo, setPreviewVideo] = useState(null);
+  const [linkingPath, setLinkingPath] = useState(null);
 
   const loadLibrary = useCallback(async () => {
     setLoading(true);
@@ -73,6 +89,42 @@ export default function MovieLibraryPage() {
       setLoading(false);
     }
   }, [search, folderFilter, languageFilter, statusFilter]);
+
+  const handleScanLocalFolder = useCallback(async (overridePath) => {
+    const target = typeof overridePath === 'string' ? overridePath : localFolderPath;
+    setScanningFolder(true);
+    try {
+      const { data } = await api.post('/library/local-folder/scan', {
+        folderPath: target,
+      });
+      setLocalVideos(data.data || []);
+      if (data.folderPath) setLocalFolderPath(data.folderPath);
+    } catch (err) {
+      setLocalVideos([]);
+      toast.error(err.response?.data?.message || 'Could not read local folder');
+    } finally {
+      setScanningFolder(false);
+    }
+  }, [localFolderPath]);
+
+  const handleUseLocalVideo = async (video) => {
+    setLinkingPath(video.path);
+    try {
+      const { data } = await api.post('/library/local-folder/use', {
+        filePath: video.path,
+        title: video.name.replace(/\.[^.]+$/, ''),
+      });
+      toast.success('Linked local video! Ready for Khmer dubbing.');
+      await loadLibrary();
+      if (data.projectId) {
+        router.push(`/studio/projects/${data.projectId}`);
+      }
+    } catch (err) {
+      toast.error(err.response?.data?.message || 'Failed to link local video');
+    } finally {
+      setLinkingPath(null);
+    }
+  };
 
   useEffect(() => {
     const t = setTimeout(loadLibrary, 200);
@@ -120,6 +172,42 @@ export default function MovieLibraryPage() {
     }
   };
 
+  const handleLocalUpload = async (e) => {
+    e.preventDefault();
+    if (!localFile) {
+      toast.error('Please select a video file (.mp4, .mkv, .mov, .webm)');
+      return;
+    }
+    setUploading(true);
+    setUploadProgress(0);
+    try {
+      const fd = new FormData();
+      fd.append('movie', localFile);
+      fd.append('title', localTitle.trim() || localFile.name.replace(/\.[^.]+$/, ''));
+      fd.append('folderName', localFolder.trim() || 'Local Videos');
+      fd.append('originalLanguage', localLang);
+
+      await api.post('/library/upload', fd, {
+        headers: { 'Content-Type': 'multipart/form-data' },
+        onUploadProgress: (evt) => {
+          if (evt.total) {
+            setUploadProgress(Math.round((evt.loaded / evt.total) * 100));
+          }
+        },
+      });
+      toast.success('Local video imported to Movie Library!');
+      setUploadOpen(false);
+      setLocalFile(null);
+      setLocalTitle('');
+      setUploadProgress(0);
+      await loadLibrary();
+    } catch (err) {
+      toast.error(err.response?.data?.message || 'Failed to upload local video');
+    } finally {
+      setUploading(false);
+    }
+  };
+
   const quotaBytes =
     storage.maxBytes || storage.quotaBytes || 20 * 1024 * 1024 * 1024;
   const totalCount = storage.totalMovies ?? storage.totalItems ?? items.length;
@@ -140,17 +228,110 @@ export default function MovieLibraryPage() {
             Manage imported movies, folders, and Khmer dubbing pipeline progress
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <Button size="sm" onClick={() => setUploadOpen(true)}>
+            <Upload className="w-4 h-4" />
+            <span>Import from PC</span>
+          </Button>
           <Link href="/studio/discovery">
             <Button variant="secondary" size="sm">
               Movie Discovery
             </Button>
           </Link>
           <Link href="/studio/import-url">
-            <Button size="sm">Import by URL</Button>
+            <Button variant="secondary" size="sm">Import by URL</Button>
           </Link>
         </div>
       </div>
+
+      {/* Local PC Folder Browser (No Upload / No File Copy Needed) */}
+      <Card
+        header={
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-2 text-sm font-semibold text-[#f1f5f9]">
+              <Folder className="w-4 h-4 text-[#06b6d4]" />
+              <span>Local PC Video Folder (Direct Access)</span>
+            </div>
+            <div className="flex flex-wrap items-center gap-1.5">
+              {['~/Movies', '~/Downloads', '~/Desktop'].map((preset) => (
+                <button
+                  key={preset}
+                  type="button"
+                  onClick={() => {
+                    setLocalFolderPath(preset);
+                    handleScanLocalFolder(preset);
+                  }}
+                  className="px-2.5 py-1 rounded-lg text-[11px] bg-[#0d1225] border border-[#1e2d4a] text-[#94a3b8] hover:text-[#f1f5f9]"
+                >
+                  {preset}
+                </button>
+              ))}
+            </div>
+          </div>
+        }
+      >
+        <div className="space-y-4">
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              handleScanLocalFolder();
+            }}
+            className="flex flex-col sm:flex-row gap-2.5"
+          >
+            <div className="flex-1">
+              <Input
+                icon={Folder}
+                placeholder="Enter local PC folder path (e.g. ~/Movies)"
+                value={localFolderPath}
+                onChange={(e) => setLocalFolderPath(e.target.value)}
+              />
+            </div>
+            <Button type="submit" loading={scanningFolder}>
+              <Search className="w-4 h-4" />
+              <span>Scan Folder</span>
+            </Button>
+          </form>
+
+          {localVideos.length > 0 && (
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
+              {localVideos.map((v) => (
+                <div
+                  key={v.path}
+                  className="p-3.5 rounded-xl bg-[#0d1225] border border-[#1e2d4a] flex flex-col justify-between gap-3"
+                >
+                  <div>
+                    <p className="text-sm font-medium text-[#f1f5f9] truncate" title={v.name}>
+                      {v.name}
+                    </p>
+                    <p className="text-xs text-[#94a3b8] mt-1">
+                      {v.ext.toUpperCase()} • {formatBytes(v.size)}
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Button
+                      size="sm"
+                      variant="secondary"
+                      onClick={() => setPreviewVideo(v)}
+                    >
+                      <Play className="w-3.5 h-3.5" />
+                      <span>Preview</span>
+                    </Button>
+                    <Button
+                      size="sm"
+                      className="flex-1"
+                      loading={linkingPath === v.path}
+                      onClick={() => handleUseLocalVideo(v)}
+                    >
+                      <Sparkles className="w-3.5 h-3.5" />
+                      <span>Use for Dubbing</span>
+                    </Button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </Card>
 
       {/* Storage Bar */}
       <Card bodyClassName="p-4">
@@ -338,6 +519,117 @@ export default function MovieLibraryPage() {
           ))}
         </div>
       )}
+
+      {/* Import Local PC Video Modal */}
+      <Modal
+        isOpen={uploadOpen}
+        onClose={() => !uploading && setUploadOpen(false)}
+        title="Import Video from PC"
+      >
+        <form onSubmit={handleLocalUpload} className="space-y-4">
+          <div>
+            <label className="block text-xs font-medium text-[#94a3b8] mb-1.5">
+              Select Video File (MP4, MKV, MOV, WEBM)
+            </label>
+            <input
+              type="file"
+              accept=".mp4,.mkv,.mov,.webm,video/mp4,video/x-matroska,video/quicktime,video/webm"
+              onChange={(e) => {
+                const f = e.target.files?.[0] || null;
+                setLocalFile(f);
+                if (f && !localTitle) {
+                  setLocalTitle(f.name.replace(/\.[^.]+$/, ''));
+                }
+              }}
+              className="w-full rounded-xl bg-[#0d1225] border border-[#1e2d4a] text-[#f1f5f9] px-3 py-2.5 text-sm file:mr-3 file:py-1 file:px-3 file:rounded-lg file:border-0 file:bg-[#3b82f6]/20 file:text-[#60a5fa] file:text-xs file:font-medium"
+            />
+            {localFile && (
+              <p className="text-xs text-[#06b6d4] mt-1.5">
+                {localFile.name} ({formatBytes(localFile.size)})
+              </p>
+            )}
+          </div>
+
+          <Input
+            label="Movie Title"
+            placeholder="Enter movie title"
+            value={localTitle}
+            onChange={(e) => setLocalTitle(e.target.value)}
+          />
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <Input
+              label="Folder"
+              placeholder="Local Videos"
+              value={localFolder}
+              onChange={(e) => setLocalFolder(e.target.value)}
+            />
+            <div>
+              <label className="block text-xs font-medium text-[#94a3b8] mb-1.5">
+                Original Language
+              </label>
+              <select
+                value={localLang}
+                onChange={(e) => setLocalLang(e.target.value)}
+                className="w-full rounded-xl bg-[#0d1225] border border-[#1e2d4a] text-[#f1f5f9] px-3 py-2.5 text-sm outline-none"
+              >
+                <option value="auto">Auto-Detect</option>
+                <option value="en">English</option>
+                <option value="zh">Chinese</option>
+                <option value="ko">Korean</option>
+                <option value="ja">Japanese</option>
+                <option value="th">Thai</option>
+              </select>
+            </div>
+          </div>
+
+          {uploading && (
+            <div className="space-y-1.5">
+              <div className="flex justify-between text-xs text-[#94a3b8]">
+                <span>Uploading to Movie Library...</span>
+                <span>{uploadProgress}%</span>
+              </div>
+              <Progress value={uploadProgress} />
+            </div>
+          )}
+
+          <div className="flex justify-end gap-2 pt-2">
+            <Button
+              type="button"
+              variant="secondary"
+              disabled={uploading}
+              onClick={() => setUploadOpen(false)}
+            >
+              Cancel
+            </Button>
+            <Button type="submit" loading={uploading}>
+              <Upload className="w-4 h-4" />
+              <span>Import Video</span>
+            </Button>
+          </div>
+        </form>
+      </Modal>
+      {/* Local Video Preview Modal */}
+      <Modal
+        isOpen={Boolean(previewVideo)}
+        onClose={() => setPreviewVideo(null)}
+        title={previewVideo?.name || 'Video Preview'}
+        maxWidth="max-w-3xl"
+      >
+        {previewVideo && (
+          <div className="space-y-3">
+            <video
+              controls
+              autoPlay
+              className="w-full rounded-xl bg-black max-h-[65vh]"
+              src={`${API_BASE_URL}/library/local-stream?path=${encodeURIComponent(
+                previewVideo.path
+              )}`}
+            />
+            <p className="text-xs text-[#94a3b8] truncate">{previewVideo.path}</p>
+          </div>
+        )}
+      </Modal>
     </div>
   );
 }

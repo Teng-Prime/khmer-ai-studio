@@ -30,6 +30,7 @@ async function searchMovies(req, res, next) {
       director = '',
       category = 'popular',
       source = '',
+      importableOnly = '',
       page = 1,
       limit = 18,
     } = req.query;
@@ -43,6 +44,7 @@ async function searchMovies(req, res, next) {
       director,
       category,
       source,
+      importableOnly,
       page: Number(page) || 1,
       limit: Number(limit) || 18,
     });

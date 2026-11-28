@@ -1,5 +1,4 @@
 require('dotenv').config();
-const http = require('http');
 const express = require('express');
 const cors = require('cors');
 const helmet = require('helmet');
@@ -23,8 +22,6 @@ const brandingRoutes = require('./src/routes/branding');
 const timelineRoutes = require('./src/routes/timeline');
 const smartToolsRoutes = require('./src/routes/smartTools');
 const proExportRoutes = require('./src/routes/proExport');
-const videoScraperRoutes = require('./src/routes/videoScraper');
-const wsManager = require('./src/services/wsManager');
 const { ensureBuiltInAudioAssets } = require('./src/utils/audioAssetBootstrap');
 const errorHandler = require('./src/middleware/errorHandler');
 
@@ -77,7 +74,6 @@ app.use('/api/branding', brandingRoutes);
 app.use('/api/timeline', timelineRoutes);
 app.use('/api/smart-tools', smartToolsRoutes);
 app.use('/api/pro-export', proExportRoutes);
-app.use('/api/scraper', videoScraperRoutes);
 
 ensureBuiltInAudioAssets();
 
@@ -92,9 +88,6 @@ app.use((req, res) => {
 // Global error handler
 app.use(errorHandler);
 
-const server = http.createServer(app);
-wsManager.attach(server);
-
-server.listen(PORT, () => {
-  console.log(`[AI Khmer Movie Studio] Backend + WS running on http://localhost:${PORT}`);
+app.listen(PORT, () => {
+  console.log(`[AI Khmer Movie Studio] Backend running on http://localhost:${PORT}`);
 });
