@@ -15,6 +15,7 @@ const UPLOAD_SUBDIRS = {
   music: 'music',
   branding: 'branding',
   ads: 'ads',
+  downloads: 'downloads',
 };
 
 /**

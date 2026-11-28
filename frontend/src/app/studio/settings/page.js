@@ -12,26 +12,26 @@ import Spinner from '../../../components/ui/Spinner';
 const PROVIDER_META = {
   google_cloud_tts: {
     title: 'Google Cloud Text-to-Speech',
-    description: 'បង្កើតសំឡេងនិយាយភាសាខ្មែរ (km-KH) គុណភាពខ្ពស់',
-    badge: '✅ គាំទ្រភាសាខ្មែរ km-KH',
+    description: 'High-quality Khmer (km-KH) neural & standard voice synthesis',
+    badge: 'Khmer km-KH Supported',
     badgeClass: 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30',
   },
   elevenlabs: {
     title: 'ElevenLabs Voice AI',
-    description: 'បង្កើតសំឡេង AI និង Voice Cloning',
-    badge: '⚠️ គាំទ្រភាសាខ្មែរមានកំណត់',
+    description: 'AI voice generation and voice cloning',
+    badge: 'Limited Khmer Support',
     badgeClass: 'bg-amber-500/15 text-amber-400 border-amber-500/30',
   },
   openai_whisper: {
     title: 'OpenAI Whisper',
-    description: 'ចម្លងអត្ថបទពីសំឡេងភាពយន្ត (Auto-detect គ្រប់ភាសា)',
-    badge: '✅ Transcription (Auto-detect)',
+    description: 'Speech-to-text transcription with automatic language detection',
+    badge: 'Transcription (Auto-Detect)',
     badgeClass: 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30',
   },
   gemini: {
     title: 'Google Gemini API',
-    description: 'បកប្រែអត្ថបទភាពយន្តទៅជាភាសាខ្មែរធម្មជាតិ',
-    badge: '✅ គាំទ្រការបកប្រែខ្មែរ',
+    description: 'Context-aware movie dialogue translation into natural Khmer',
+    badge: 'Khmer Translation Supported',
     badgeClass: 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30',
   },
 };
@@ -48,7 +48,7 @@ export default function SettingsPage() {
       const { data } = await api.get('/settings/providers');
       setProviders(data.data || data.providers || []);
     } catch {
-      toast.error('មិនអាចទាញយកការកំណត់ API បានទេ');
+      toast.error('Failed to load API provider settings');
     } finally {
       setLoading(false);
     }
@@ -71,16 +71,16 @@ export default function SettingsPage() {
             : p
         )
       );
-      toast.success(nextEnabled ? 'បានបើកដំណើរការ' : 'បានបិទដំណើរការ');
+      toast.success(nextEnabled ? 'Provider enabled' : 'Provider disabled');
     } catch {
-      toast.error('មិនអាចផ្លាស់ប្តូរស្ថានភាពបានទេ');
+      toast.error('Failed to update provider status');
     }
   };
 
   const handleSaveKey = async (providerName) => {
     const apiKey = keys[providerName];
     if (!apiKey || !apiKey.trim()) {
-      toast.error('សូមបញ្ចូល API Key');
+      toast.error('Please enter an API key');
       return;
     }
 
@@ -90,11 +90,11 @@ export default function SettingsPage() {
         api_key: apiKey.trim(),
         is_enabled: true,
       });
-      toast.success('រក្សាទុក API Key ជោគជ័យ');
+      toast.success('API Key saved successfully');
       setKeys((k) => ({ ...k, [providerName]: '' }));
       await fetchProviders();
     } catch {
-      toast.error('មិនអាចរក្សាទុក API Key បានទេ');
+      toast.error('Failed to save API Key');
     } finally {
       setSaving((s) => ({ ...s, [providerName]: false }));
     }
@@ -104,9 +104,9 @@ export default function SettingsPage() {
     setTesting((t) => ({ ...t, [providerName]: true }));
     try {
       const { data } = await api.post(`/settings/providers/${providerName}/test`);
-      toast.success(data.message);
+      toast.success(data.message || 'Connection test passed');
     } catch (err) {
-      toast.error(err.response?.data?.message || 'ការសាកល្បងបរាជ័យ');
+      toast.error(err.response?.data?.message || 'Connection test failed');
     } finally {
       setTesting((t) => ({ ...t, [providerName]: false }));
     }
@@ -123,9 +123,9 @@ export default function SettingsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-[#f1f5f9]">ការកំណត់</h1>
+        <h1 className="text-2xl font-bold text-[#f1f5f9]">Settings</h1>
         <p className="text-sm text-[#94a3b8] mt-1">
-          គ្រប់គ្រង API Keys សម្រាប់សេវាកម្ម AI ចម្លងអត្ថបទ បកប្រែ និងសំឡេងខ្មែរ
+          Configure AI API keys for transcription, Khmer translation, and voice synthesis
         </p>
       </div>
 
@@ -134,7 +134,7 @@ export default function SettingsPage() {
           const meta = PROVIDER_META[provider.provider_name] || {
             title: provider.provider_name,
             description: '',
-            badge: provider.supports_khmer ? '✅ Khmer Supported' : '⚠️ Limited',
+            badge: provider.supports_khmer ? 'Khmer Supported' : 'Limited',
             badgeClass: 'bg-slate-500/15 text-slate-300 border-slate-500/30',
           };
 
@@ -155,7 +155,7 @@ export default function SettingsPage() {
                     className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
                       provider.is_enabled ? 'bg-[#3b82f6]' : 'bg-[#1e2d4a]'
                     }`}
-                    aria-label="បើក ឬបិទ"
+                    aria-label="Toggle provider"
                   >
                     <span
                       className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
@@ -179,14 +179,14 @@ export default function SettingsPage() {
                 {provider.has_key && (
                   <div className="flex items-center gap-2 text-xs text-[#10b981] bg-emerald-500/10 border border-emerald-500/20 rounded-xl px-3 py-2">
                     <CheckCircle2 className="w-4 h-4 shrink-0" />
-                    <span>មាន Key រួចហើយ៖ {provider.masked_key}</span>
+                    <span>Configured: {provider.masked_key}</span>
                   </div>
                 )}
 
                 {!provider.has_key && (
                   <div className="flex items-center gap-2 text-xs text-[#f59e0b] bg-amber-500/10 border border-amber-500/20 rounded-xl px-3 py-2">
                     <AlertTriangle className="w-4 h-4 shrink-0" />
-                    <span>មិនទាន់បានកំណត់ API Key នៅឡើយទេ</span>
+                    <span>No API Key configured yet</span>
                   </div>
                 )}
 
@@ -194,8 +194,8 @@ export default function SettingsPage() {
                   type="password"
                   placeholder={
                     provider.has_key
-                      ? 'បញ្ចូល API Key ថ្មីដើម្បីផ្លាស់ប្តូរ...'
-                      : 'បញ្ចូល API Key...'
+                      ? 'Enter new API Key to replace...'
+                      : 'Enter API Key...'
                   }
                   value={keys[provider.provider_name] || ''}
                   onChange={(e) =>
@@ -214,7 +214,7 @@ export default function SettingsPage() {
                     onClick={() => handleTest(provider.provider_name)}
                   >
                     <Zap className="w-3.5 h-3.5 text-[#06b6d4]" />
-                    <span>សាកល្បង</span>
+                    <span>Test</span>
                   </Button>
                   <Button
                     size="sm"
@@ -222,7 +222,7 @@ export default function SettingsPage() {
                     onClick={() => handleSaveKey(provider.provider_name)}
                   >
                     <Save className="w-3.5 h-3.5" />
-                    <span>រក្សាទុក</span>
+                    <span>Save</span>
                   </Button>
                 </div>
               </div>

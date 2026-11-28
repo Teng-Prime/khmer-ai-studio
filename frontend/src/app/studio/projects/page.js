@@ -12,9 +12,9 @@ import Modal from '../../../components/ui/Modal';
 import { useProjects } from '../../../hooks/useProjects';
 
 const FILTER_TABS = [
-  { id: 'all', label: 'ទាំងអស់' },
-  { id: 'processing', label: 'ដំណើរការ' },
-  { id: 'completed', label: 'បញ្ចប់' },
+  { id: 'all', label: 'All' },
+  { id: 'processing', label: 'Processing' },
+  { id: 'completed', label: 'Completed' },
   { id: 'error', label: 'Error' },
 ];
 
@@ -44,10 +44,10 @@ export default function ProjectsPage() {
     setDeleting(true);
     try {
       await deleteProject(deleteTarget.id);
-      toast.success('លុបគម្រោងជោគជ័យ');
+      toast.success('Project deleted successfully');
       setDeleteTarget(null);
     } catch {
-      toast.error('មិនអាចលុបគម្រោងបានទេ');
+      toast.error('Failed to delete project');
     } finally {
       setDeleting(false);
     }
@@ -57,15 +57,15 @@ export default function ProjectsPage() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-[#f1f5f9]">គម្រោងភាពយន្ត</h1>
+          <h1 className="text-2xl font-bold text-[#f1f5f9]">Movie Projects</h1>
           <p className="text-sm text-[#94a3b8] mt-1">
-            គ្រប់គ្រងគម្រោងបកប្រែ និងបញ្ចូលសំឡេងខ្មែរទាំងអស់របស់អ្នក
+            Manage all your Khmer translation and AI dubbing projects
           </p>
         </div>
         <Link href="/studio/new-project">
           <Button>
             <Plus className="w-4 h-4" />
-            <span>បង្កើតគម្រោងថ្មី</span>
+            <span>Create New Project</span>
           </Button>
         </Link>
       </div>
@@ -93,7 +93,7 @@ export default function ProjectsPage() {
 
         <div className="w-full md:w-72">
           <Input
-            placeholder="ស្វែងរកគម្រោង..."
+            placeholder="Search projects..."
             icon={Search}
             value={search}
             onChange={(e) => {
@@ -118,15 +118,15 @@ export default function ProjectsPage() {
         <Card className="text-center py-14">
           <Film className="w-12 h-12 text-[#3b82f6] mx-auto mb-3 opacity-80" />
           <h3 className="text-base font-semibold text-[#f1f5f9]">
-            រកមិនឃើញគម្រោងទេ
+            No projects found
           </h3>
           <p className="text-sm text-[#94a3b8] mt-1 mb-5">
-            បង្កើតគម្រោងដំបូងរបស់អ្នក ឬកែប្រែពាក្យស្វែងរក
+            Create your first project or adjust your search filters
           </p>
           <Link href="/studio/new-project">
             <Button>
               <Plus className="w-4 h-4" />
-              <span>បង្កើតគម្រោងដំបូង</span>
+              <span>Create First Project</span>
             </Button>
           </Link>
         </Card>
@@ -151,10 +151,10 @@ export default function ProjectsPage() {
                 onClick={() => setPage((p) => Math.max(1, p - 1))}
               >
                 <ChevronLeft className="w-4 h-4" />
-                <span>មុន</span>
+                <span>Previous</span>
               </Button>
               <span className="text-sm text-[#94a3b8]">
-                ទំព័រ {page} / {pagination.totalPages}
+                Page {page} / {pagination.totalPages}
               </span>
               <Button
                 variant="secondary"
@@ -162,7 +162,7 @@ export default function ProjectsPage() {
                 disabled={page >= pagination.totalPages}
                 onClick={() => setPage((p) => p + 1)}
               >
-                <span>បន្ទាប់</span>
+                <span>Next</span>
                 <ChevronRight className="w-4 h-4" />
               </Button>
             </div>
@@ -173,28 +173,28 @@ export default function ProjectsPage() {
       <Modal
         isOpen={Boolean(deleteTarget)}
         onClose={() => setDeleteTarget(null)}
-        title="បញ្ជាក់ការលុបគម្រោង"
+        title="Confirm Delete Project"
       >
         <p className="text-sm text-[#94a3b8] mb-6">
-          តើអ្នកប្រាកដថាចង់លុបគម្រោង{' '}
+          Are you sure you want to delete{' '}
           <span className="text-[#f1f5f9] font-semibold">
             {deleteTarget?.name}
-          </span>{' '}
-          មែនទេ? សកម្មភាពនេះមិនអាចត្រឡប់វិញបានទេ។
+          </span>
+          ? This action cannot be undone.
         </p>
         <div className="flex items-center justify-end gap-3">
           <Button
             variant="secondary"
             onClick={() => setDeleteTarget(null)}
           >
-            បោះបង់
+            Cancel
           </Button>
           <Button
             variant="danger"
             loading={deleting}
             onClick={handleConfirmDelete}
           >
-            លុបគម្រោង
+            Delete Project
           </Button>
         </div>
       </Modal>

@@ -75,7 +75,7 @@ export default function ProjectDetailPage() {
       const { data } = await api.get(`/projects/${id}`);
       setProject(data.project);
     } catch (err) {
-      toast.error(err.response?.data?.message || 'មិនអាចទាញយកគម្រោងបានទេ');
+      toast.error(err.response?.data?.message || 'Failed to load project');
     } finally {
       setLoading(false);
     }
@@ -126,16 +126,16 @@ export default function ProjectDetailPage() {
 
   const runPipelineStep = async (endpoint, label, body = {}) => {
     if (!primaryMovie?.id) {
-      toast.error('សូមផ្ទុកឡើងភាពយន្តជាមុនសិន');
+      toast.error('Please upload a movie first');
       return;
     }
     setTriggeringStep(endpoint);
     try {
       await api.post(`/movies/${primaryMovie.id}/${endpoint}`, body);
-      toast.success(`បានចាប់ផ្តើម៖ ${label}`);
+      toast.success(`Started: ${label}`);
       await loadProject();
     } catch (err) {
-      toast.error(err.response?.data?.message || `បរាជ័យក្នុងការចាប់ផ្តើម ${label}`);
+      toast.error(err.response?.data?.message || `Failed to start ${label}`);
     } finally {
       setTriggeringStep('');
     }
@@ -159,9 +159,9 @@ export default function ProjectDetailPage() {
           data.exportJob ||
           data.job || { id: data.jobId, status: 'queued' }
       );
-      toast.success('បានដាក់សំណើនាំចេញភាពយន្ត!');
+      toast.success('Export job queued!');
     } catch (err) {
-      toast.error(err.response?.data?.message || 'មិនអាចនាំចេញបានទេ');
+      toast.error(err.response?.data?.message || 'Failed to start export');
     } finally {
       setExporting(false);
     }
@@ -182,7 +182,7 @@ export default function ProjectDetailPage() {
     return (
       <div className="py-20 flex flex-col items-center justify-center gap-3">
         <Spinner size="lg" />
-        <p className="text-sm text-[#94a3b8]">កំពុងផ្ទុកព័ត៌មានគម្រោង...</p>
+        <p className="text-sm text-[#94a3b8]">Loading project details...</p>
       </div>
     );
   }
@@ -190,9 +190,9 @@ export default function ProjectDetailPage() {
   if (!project) {
     return (
       <Card className="text-center py-12">
-        <p className="text-[#f1f5f9] font-semibold mb-3">រកមិនឃើញគម្រោងទេ</p>
+        <p className="text-[#f1f5f9] font-semibold mb-3">Project not found</p>
         <Link href="/studio/projects">
-          <Button variant="secondary">ត្រឡប់ទៅបញ្ជីគម្រោង</Button>
+          <Button variant="secondary">Back to Projects</Button>
         </Link>
       </Card>
     );
@@ -210,7 +210,7 @@ export default function ProjectDetailPage() {
           <Link href="/studio/projects">
             <Button variant="secondary" size="sm">
               <ArrowLeft className="w-4 h-4" />
-              <span>ត្រឡប់</span>
+              <span>Back</span>
             </Button>
           </Link>
           <div>
@@ -229,7 +229,7 @@ export default function ProjectDetailPage() {
         {primaryMovie && (
           <Button onClick={() => setExportOpen(true)}>
             <Download className="w-4 h-4" />
-            <span>នាំចេញភាពយន្តខ្មែរ</span>
+            <span>Export Khmer Movie</span>
           </Button>
         )}
       </div>
@@ -239,7 +239,7 @@ export default function ProjectDetailPage() {
         header={
           <div className="flex items-center justify-between w-full">
             <span className="text-sm font-semibold text-[#f1f5f9]">
-              ដំណើរការបញ្ចូលសំឡេង AI ខ្មែរ (8 ជំហាន)
+              AI Khmer Dubbing Pipeline (8 Steps)
             </span>
             {liveProgress && (
               <span className="text-xs text-[#06b6d4]">
@@ -299,7 +299,7 @@ export default function ProjectDetailPage() {
           {liveProgress && (
             <Progress
               value={liveProgress.progress}
-              label={`កំពុងដំណើរការ (${liveProgress.step})`}
+              label={`Processing (${liveProgress.step})`}
             />
           )}
         </div>
@@ -311,7 +311,7 @@ export default function ProjectDetailPage() {
           className="lg:col-span-2"
           header={
             <span className="text-sm font-semibold text-[#f1f5f9]">
-              {primaryMovie ? 'ការមើលភាពយន្តជាមុន' : 'ផ្ទុកឡើងភាពយន្ត'}
+              {primaryMovie ? 'Movie Preview' : 'Upload Movie'}
             </span>
           }
         >
@@ -325,34 +325,34 @@ export default function ProjectDetailPage() {
                 />
               </div>
               <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#94a3b8]">
-                <span>ឯកសារ៖ {primaryMovie.original_filename}</span>
+                <span>File: {primaryMovie.original_filename}</span>
                 <Badge status={primaryMovie.status} />
               </div>
 
               {/* Pipeline Action Controls */}
               <div className="pt-3 border-t border-white/[0.06] space-y-3">
                 <p className="text-xs font-semibold text-[#cbd5e1]">
-                  បញ្ជាដំណើរការ AI តាមជំហាន៖
+                  Run AI Pipeline Steps:
                 </p>
                 <div className="flex flex-wrap items-center gap-2.5">
                   <Button
                     size="sm"
                     variant="secondary"
                     loading={triggeringStep === 'extract'}
-                    onClick={() => runPipelineStep('extract', 'ដកស្រង់សំឡេង')}
+                    onClick={() => runPipelineStep('extract', 'Extract Audio')}
                   >
                     <AudioLines className="w-3.5 h-3.5 text-[#06b6d4]" />
-                    <span>១. ដកស្រង់សំឡេង</span>
+                    <span>1. Extract Audio</span>
                   </Button>
 
                   <Button
                     size="sm"
                     variant="secondary"
                     loading={triggeringStep === 'transcribe'}
-                    onClick={() => runPipelineStep('transcribe', 'ចម្លងអត្ថបទ (Whisper)')}
+                    onClick={() => runPipelineStep('transcribe', 'Transcribe (Whisper)')}
                   >
                     <FileText className="w-3.5 h-3.5 text-[#3b82f6]" />
-                    <span>២. ចម្លងអត្ថបទ</span>
+                    <span>2. Transcribe</span>
                   </Button>
 
                   <select
@@ -372,22 +372,22 @@ export default function ProjectDetailPage() {
                     variant="secondary"
                     loading={triggeringStep === 'translate'}
                     onClick={() =>
-                      runPipelineStep('translate', 'បកប្រែជាភាសាខ្មែរ', {
+                      runPipelineStep('translate', 'Translate to Khmer', {
                         style: translationStyle,
                       })
                     }
                   >
                     <Languages className="w-3.5 h-3.5 text-[#8b5cf6]" />
-                    <span>៣. បកប្រែជាខ្មែរ</span>
+                    <span>3. Translate to Khmer</span>
                   </Button>
 
                   <Button
                     size="sm"
                     loading={triggeringStep === 'tts'}
-                    onClick={() => runPipelineStep('tts', 'បង្កើតសំឡេង AI ខ្មែរ')}
+                    onClick={() => runPipelineStep('tts', 'Generate Khmer Voices')}
                   >
                     <Play className="w-3.5 h-3.5" />
-                    <span>៤. បង្កើតសំឡេងខ្មែរ</span>
+                    <span>4. Generate Khmer Voices</span>
                   </Button>
                 </div>
               </div>
@@ -404,7 +404,7 @@ export default function ProjectDetailPage() {
           <Card
             header={
               <span className="text-sm font-semibold text-[#f1f5f9]">
-                ស្ថិតិរហ័ស
+                Quick Stats
               </span>
             }
           >
@@ -412,16 +412,16 @@ export default function ProjectDetailPage() {
               <div className="flex items-center justify-between py-2 border-b border-white/[0.06]">
                 <span className="text-[#94a3b8] inline-flex items-center gap-2">
                   <Globe className="w-4 h-4 text-[#06b6d4]" />
-                  ភាសាដើម
+                  Source Language
                 </span>
                 <span className="text-[#f1f5f9] font-medium">
-                  {project.source_language || 'auto'} → ខ្មែរ
+                  {project.source_language || 'auto'} → Khmer
                 </span>
               </div>
               <div className="flex items-center justify-between py-2 border-b border-white/[0.06]">
                 <span className="text-[#94a3b8] inline-flex items-center gap-2">
                   <FileText className="w-4 h-4 text-[#3b82f6]" />
-                  បន្ទាត់សន្ទនា
+                  Dialogues
                 </span>
                 <span className="text-[#f1f5f9] font-medium">
                   {project.translated_dialogues || 0} /{' '}
@@ -431,7 +431,7 @@ export default function ProjectDetailPage() {
               <div className="flex items-center justify-between py-2">
                 <span className="text-[#94a3b8] inline-flex items-center gap-2">
                   <Clock className="w-4 h-4 text-[#8b5cf6]" />
-                  ទំហំឯកសារ
+                  File Size
                 </span>
                 <span className="text-[#f1f5f9] font-medium">
                   {primaryMovie?.file_size
@@ -445,7 +445,7 @@ export default function ProjectDetailPage() {
           <Card
             header={
               <span className="text-sm font-semibold text-[#f1f5f9]">
-                ឧបករណ៍កែសម្រួលលម្អិត
+                Studio Editors
               </span>
             }
           >
@@ -453,31 +453,31 @@ export default function ProjectDetailPage() {
               <Link href={`/studio/translate?movieId=${primaryMovie?.id || ''}`} className="block">
                 <Button variant="secondary" className="w-full justify-start">
                   <Languages className="w-4 h-4 text-[#3b82f6]" />
-                  <span>បកប្រែជាភាសាខ្មែរ</span>
+                  <span>Khmer Dubbing Studio</span>
                 </Button>
               </Link>
               <Link href={`/studio/characters?movieId=${primaryMovie?.id || ''}`} className="block">
                 <Button variant="secondary" className="w-full justify-start">
                   <Users className="w-4 h-4 text-[#8b5cf6]" />
-                  <span>គ្រប់គ្រងតួអង្គ និងសំឡេង</span>
+                  <span>Characters & Voices</span>
                 </Button>
               </Link>
               <Link href={`/studio/voice-studio?movieId=${primaryMovie?.id || ''}`} className="block">
                 <Button variant="secondary" className="w-full justify-start">
                   <Mic className="w-4 h-4 text-[#06b6d4]" />
-                  <span>ស្ទូឌីយោសំឡេង AI</span>
+                  <span>AI Voice Studio</span>
                 </Button>
               </Link>
               <Link href={`/studio/subtitles?movieId=${primaryMovie?.id || ''}`} className="block">
                 <Button variant="secondary" className="w-full justify-start">
                   <FileText className="w-4 h-4 text-[#10b981]" />
-                  <span>កែសម្រួល Subtitle</span>
+                  <span>Subtitles Editor</span>
                 </Button>
               </Link>
-              <Link href={`/studio/timeline?movieId=${primaryMovie?.id || ''}`} className="block">
+              <Link href={`/studio/editor`} className="block">
                 <Button variant="secondary" className="w-full justify-start">
                   <Sliders className="w-4 h-4 text-[#f59e0b]" />
-                  <span>Audio Timeline</span>
+                  <span>Video Editor & Timeline</span>
                 </Button>
               </Link>
             </div>
@@ -487,7 +487,7 @@ export default function ProjectDetailPage() {
             <Card
               header={
                 <span className="text-sm font-semibold text-[#f1f5f9]">
-                  កំណត់ត្រាដំណើរការ
+                  Processing Jobs
                 </span>
               }
             >
@@ -511,19 +511,19 @@ export default function ProjectDetailPage() {
       <Modal
         isOpen={exportOpen}
         onClose={() => setExportOpen(false)}
-        title="នាំចេញភាពយន្តភាសាខ្មែរ"
+        title="Export Khmer Dubbed Movie"
       >
         <div className="space-y-4">
           <div>
             <label className="block text-xs font-medium text-[#cbd5e1] mb-1.5">
-              គុណភាពវីដេអូ (Resolution)
+              Video Resolution
             </label>
             <select
               value={exportResolution}
               onChange={(e) => setExportResolution(e.target.value)}
               className="w-full rounded-xl bg-[#0d1225] border border-[#1e2d4a] text-[#f1f5f9] px-3.5 py-2.5 text-sm outline-none"
             >
-              <option value="original">ដើម (Original)</option>
+              <option value="original">Original</option>
               <option value="720p">HD 720p</option>
               <option value="1080p">Full HD 1080p</option>
               <option value="4k">Ultra HD 4K</option>
@@ -532,23 +532,23 @@ export default function ProjectDetailPage() {
 
           <div>
             <label className="block text-xs font-medium text-[#cbd5e1] mb-1.5">
-              ប្រភេទឯកសារនាំចេញ
+              Output Format
             </label>
             <select
               value={exportFormat}
               onChange={(e) => setExportFormat(e.target.value)}
               className="w-full rounded-xl bg-[#0d1225] border border-[#1e2d4a] text-[#f1f5f9] px-3.5 py-2.5 text-sm outline-none"
             >
-              <option value="mp4">វីដេអូ MP4 (សំឡេងខ្មែរ)</option>
-              <option value="mp3">តែសំឡេងខ្មែរ (Khmer Voice Only MP3)</option>
-              <option value="srt">អក្សររត់ខ្មែរ (SRT)</option>
-              <option value="vtt">អក្សររត់ខ្មែរ (VTT)</option>
+              <option value="mp4">MP4 Video (Khmer Dubbed)</option>
+              <option value="mp3">Khmer Voice Only (MP3)</option>
+              <option value="srt">Khmer Subtitles (SRT)</option>
+              <option value="vtt">Khmer Subtitles (VTT)</option>
             </select>
           </div>
 
           <label className="flex items-center justify-between p-3 rounded-xl bg-[#0d1225] border border-[#1e2d4a] cursor-pointer">
             <span className="text-sm text-[#f1f5f9]">
-              ដុតអក្សររត់ខ្មែរចូលវីដេអូ (Burn Khmer Subtitles)
+              Burn Khmer Subtitles into Video
             </span>
             <input
               type="checkbox"
@@ -562,7 +562,7 @@ export default function ProjectDetailPage() {
             <div className="p-3.5 rounded-xl bg-[#10b981]/10 border border-[#10b981]/30 space-y-2">
               <div className="flex items-center justify-between text-xs">
                 <span className="text-[#34d399] font-medium">
-                  ស្ថានភាព៖ {exportJob.status}
+                  Status: {exportJob.status}
                 </span>
                 <Sparkles className="w-4 h-4 text-[#34d399]" />
               </div>
@@ -584,11 +584,11 @@ export default function ProjectDetailPage() {
 
           <div className="flex items-center justify-end gap-2 pt-2">
             <Button variant="secondary" onClick={() => setExportOpen(false)}>
-              បិទ
+              Close
             </Button>
             <Button loading={exporting} onClick={handleStartExport}>
               <Download className="w-4 h-4" />
-              <span>ចាប់ផ្តើមនាំចេញ</span>
+              <span>Start Export</span>
             </Button>
           </div>
         </div>

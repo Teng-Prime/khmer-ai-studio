@@ -75,7 +75,7 @@ export default function ProjectMovieSelector({
       <div>
         <label className="flex items-center gap-1.5 text-xs font-medium text-[#94a3b8] mb-1.5">
           <Film className="w-3.5 h-3.5 text-[#3b82f6]" />
-          <span>ជ្រើសរើសគម្រោងភាពយន្ត</span>
+          <span>Select Movie Project</span>
         </label>
         <select
           value={selectedProjectId || ''}
@@ -84,7 +84,7 @@ export default function ProjectMovieSelector({
           className="w-full rounded-xl bg-[#0d1225] border border-[#1e2d4a] focus:border-[#3b82f6] text-[#f1f5f9] px-3.5 py-2.5 text-sm outline-none"
         >
           {projects.length === 0 ? (
-            <option value="">មិនមានគម្រោងទេ</option>
+            <option value="">No projects found</option>
           ) : (
             projects.map((p) => (
               <option key={p.id} value={p.id}>
@@ -98,7 +98,7 @@ export default function ProjectMovieSelector({
       <div>
         <label className="flex items-center gap-1.5 text-xs font-medium text-[#94a3b8] mb-1.5">
           <Video className="w-3.5 h-3.5 text-[#8b5cf6]" />
-          <span>ជ្រើសរើសឯកសារភាពយន្ត</span>
+          <span>Select Movie File</span>
         </label>
         <select
           value={selectedMovieId || ''}
@@ -112,7 +112,7 @@ export default function ProjectMovieSelector({
         >
           {movies.length === 0 ? (
             <option value="">
-              {loadingMovies ? 'កំពុងផ្ទុក...' : 'មិនមានភាពយន្តក្នុងគម្រោងនេះទេ'}
+              {loadingMovies ? 'Loading...' : 'No movie files in this project'}
             </option>
           ) : (
             movies.map((m) => (

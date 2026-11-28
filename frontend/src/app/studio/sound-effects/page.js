@@ -46,7 +46,7 @@ export default function SoundEffectsPage() {
       });
       setItems(data.data || data.items || []);
     } catch {
-      toast.error('មិនអាចទាញយកបណ្ណាល័យ SFX បានទេ');
+      toast.error('Failed to load SFX library');
     } finally {
       setLoading(false);
     }
@@ -59,15 +59,15 @@ export default function SoundEffectsPage() {
 
   const handleAnalyzeInsert = async () => {
     if (!movieId) {
-      toast.error('សូមជ្រើសរើសភាពយន្តជាមុនសិន');
+      toast.error('Please select a movie first');
       return;
     }
     setAnalyzing(true);
     try {
       await api.post(`/sfx/analyze/${movieId}`);
-      toast.success('AI បានវិភាគ និងបញ្ចូលបែបផែនសំឡេងដោយស្វ័យប្រវត្តិ!');
+      toast.success('AI analyzed scenes and inserted sound effects!');
     } catch (err) {
-      toast.error(err.response?.data?.message || 'មិនអាចវិភាគ SFX បានទេ');
+      toast.error(err.response?.data?.message || 'Failed to analyze SFX');
     } finally {
       setAnalyzing(false);
     }
@@ -75,7 +75,7 @@ export default function SoundEffectsPage() {
 
   const handleInsertToTimeline = async (sfx) => {
     if (!movieId) {
-      toast.error('សូមជ្រើសរើសភាពយន្តជាមុនសិន');
+      toast.error('Please select a movie first');
       return;
     }
     try {
@@ -89,16 +89,16 @@ export default function SoundEffectsPage() {
         startTime: 0,
         endTime: sfx.duration || 3,
       });
-      toast.success(`បានបន្ថែម "${sfx.title}" ទៅកាន់ Track 5 (SFX)!`);
+      toast.success(`Added "${sfx.title}" to Track 5 (SFX)!`);
     } catch (err) {
-      toast.error(err.response?.data?.message || 'មិនអាចបន្ថែមទៅ Timeline បានទេ');
+      toast.error(err.response?.data?.message || 'Failed to add to timeline');
     }
   };
 
   const handleUpload = async (e) => {
     e.preventDefault();
     if (!file || !title.trim()) {
-      toast.error('សូមបញ្ចូលចំណងជើង និងជ្រើសរើសឯកសារសំឡេង');
+      toast.error('Please enter a title and select an audio file');
       return;
     }
     setUploading(true);
@@ -110,13 +110,13 @@ export default function SoundEffectsPage() {
       await api.post('/sfx/upload', fd, {
         headers: { 'Content-Type': 'multipart/form-data' },
       });
-      toast.success('ផ្ទុកឡើង SFX ជោគជ័យ!');
+      toast.success('SFX uploaded successfully!');
       setUploadOpen(false);
       setTitle('');
       setFile(null);
       await loadSfx();
     } catch (err) {
-      toast.error(err.response?.data?.message || 'ការផ្ទុកឡើងបរាជ័យ');
+      toast.error(err.response?.data?.message || 'Upload failed');
     } finally {
       setUploading(false);
     }
@@ -125,10 +125,10 @@ export default function SoundEffectsPage() {
   const handleDelete = async (id) => {
     try {
       await api.delete(`/sfx/${id}`);
-      toast.success('លុប SFX ជោគជ័យ');
+      toast.success('SFX deleted');
       await loadSfx();
     } catch (err) {
-      toast.error(err.response?.data?.message || 'មិនអាចលុបបានទេ');
+      toast.error(err.response?.data?.message || 'Failed to delete SFX');
     }
   };
 
@@ -138,10 +138,10 @@ export default function SoundEffectsPage() {
         <div>
           <h1 className="text-2xl font-bold text-[#f1f5f9] flex items-center gap-2.5">
             <Volume2 className="w-6 h-6 text-[#f59e0b]" />
-            <span>បែបផែនសំឡេង (Sound Effects)</span>
+            <span>Sound Effects</span>
           </h1>
           <p className="text-sm text-[#94a3b8] mt-1">
-            បណ្ណាល័យ SFX 10 ប្រភេទ និង AI Auto-Analyze & Insert ទៅក្នុង Timeline
+            Browse 10 SFX categories and run AI Auto-Analyze & Insert into your movie timeline
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2.5">
@@ -155,7 +155,7 @@ export default function SoundEffectsPage() {
           </Button>
           <Button onClick={() => setUploadOpen(true)}>
             <Upload className="w-4 h-4" />
-            <span>ផ្ទុកឡើង SFX</span>
+            <span>Upload SFX</span>
           </Button>
         </div>
       </div>
@@ -187,7 +187,7 @@ export default function SoundEffectsPage() {
         <div className="w-full md:w-72">
           <Input
             icon={Search}
-            placeholder="ស្វែងរក SFX..."
+            placeholder="Search SFX..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
@@ -203,7 +203,7 @@ export default function SoundEffectsPage() {
         <Card className="py-12 text-center">
           <Volume2 className="w-12 h-12 text-[#f59e0b] mx-auto mb-3 opacity-80" />
           <p className="text-sm text-[#94a3b8]">
-            មិនទាន់មានបែបផែនសំឡេងក្នុងប្រភេទនេះទេ។
+            No sound effects found in this category.
           </p>
         </Card>
       ) : (
@@ -247,7 +247,7 @@ export default function SoundEffectsPage() {
                   onClick={() => handleInsertToTimeline(sfx)}
                 >
                   <Plus className="w-3.5 h-3.5 text-[#f59e0b]" />
-                  <span>បន្ថែមទៅ Timeline (Track 5)</span>
+                  <span>Insert to Timeline (Track 5)</span>
                 </Button>
               </Card>
             );
@@ -258,19 +258,19 @@ export default function SoundEffectsPage() {
       <Modal
         isOpen={uploadOpen}
         onClose={() => setUploadOpen(false)}
-        title="ផ្ទុកឡើងបែបផែនសំឡេង (Upload SFX)"
+        title="Upload Custom SFX"
       >
         <form onSubmit={handleUpload} className="space-y-4">
           <Input
-            label="ឈ្មោះ SFX *"
+            label="SFX Title *"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
-            placeholder="ឧ. ផ្ទុះធំ (Big Explosion)"
+            placeholder="e.g. Big Explosion"
             required
           />
           <div>
             <label className="block text-xs font-medium text-[#cbd5e1] mb-1.5">
-              ប្រភេទ SFX
+              Category
             </label>
             <select
               value={uploadCategory}
@@ -286,7 +286,7 @@ export default function SoundEffectsPage() {
           </div>
           <div>
             <label className="block text-xs font-medium text-[#cbd5e1] mb-1.5">
-              ឯកសារសំឡេង (.mp3, .wav, .ogg)
+              Audio File (.mp3, .wav, .ogg)
             </label>
             <input
               type="file"
@@ -298,10 +298,10 @@ export default function SoundEffectsPage() {
           </div>
           <div className="flex justify-end gap-2 pt-2">
             <Button variant="secondary" onClick={() => setUploadOpen(false)}>
-              បោះបង់
+              Cancel
             </Button>
             <Button type="submit" loading={uploading}>
-              ផ្ទុកឡើង
+              Upload
             </Button>
           </div>
         </form>

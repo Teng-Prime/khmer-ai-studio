@@ -53,7 +53,7 @@ export default function TranslatePage() {
       });
       setEdits(map);
     } catch {
-      toast.error('មិនអាចទាញយកបន្ទាត់សន្ទនាបានទេ');
+      toast.error('Failed to load dialogues');
     } finally {
       setLoading(false);
     }
@@ -68,10 +68,10 @@ export default function TranslatePage() {
     setTranslatingAll(true);
     try {
       await api.post(`/movies/${movieId}/translate`, { style });
-      toast.success('បានចាប់ផ្តើមបកប្រែទាំងអស់ជាភាសាខ្មែរ!');
+      toast.success('Started translating all dialogues to Khmer!');
       setTimeout(loadDialogues, 1500);
     } catch (err) {
-      toast.error(err.response?.data?.message || 'មិនអាចបកប្រែបានទេ');
+      toast.error(err.response?.data?.message || 'Translation failed');
     } finally {
       setTranslatingAll(false);
     }
@@ -82,10 +82,10 @@ export default function TranslatePage() {
     setApprovingAll(true);
     try {
       await api.post(`/dialogues/movie/${movieId}/approve-all`);
-      toast.success('បានអនុម័តបន្ទាត់សន្ទនាទាំងអស់!');
+      toast.success('Approved all dialogues!');
       await loadDialogues();
     } catch {
-      toast.error('មិនអាចអនុម័តទាំងអស់បានទេ');
+      toast.error('Failed to approve all dialogues');
     } finally {
       setApprovingAll(false);
     }
@@ -98,10 +98,10 @@ export default function TranslatePage() {
         khmer_text: edits[dialogue.id],
         translation_style: style,
       });
-      toast.success('រក្សាទុកការបកប្រែជោគជ័យ');
+      toast.success('Saved Khmer translation');
       await loadDialogues();
     } catch {
-      toast.error('មិនអាចរក្សាទុកបានទេ');
+      toast.error('Failed to save translation');
     } finally {
       setSavingId(null);
     }
@@ -110,10 +110,10 @@ export default function TranslatePage() {
   const handleApproveOne = async (dialogueId) => {
     try {
       await api.post(`/dialogues/${dialogueId}/approve`);
-      toast.success('បានអនុម័ត!');
+      toast.success('Approved!');
       await loadDialogues();
     } catch {
-      toast.error('មិនអាចអនុម័តបានទេ');
+      toast.error('Failed to approve');
     }
   };
 
@@ -124,10 +124,10 @@ export default function TranslatePage() {
         style,
         dialogueIds: [dialogue.id],
       });
-      toast.success('បានបកប្រែឡើងវិញ!');
+      toast.success('Re-translated!');
       await loadDialogues();
     } catch {
-      toast.error('មិនអាចបកប្រែឡើងវិញបានទេ');
+      toast.error('Failed to re-translate');
     } finally {
       setSavingId(null);
     }
@@ -137,10 +137,10 @@ export default function TranslatePage() {
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-bold text-[#f1f5f9]">
-          បកប្រែជាភាសាខ្មែរ
+          Khmer Dubbing Studio
         </h1>
         <p className="text-sm text-[#94a3b8] mt-1">
-          ពិនិត្យ និងកែសម្រួលអត្ថបទបកប្រែពីភាសាដើមទៅជាភាសាខ្មែរធម្មជាតិ
+          Review and edit movie dialogue translations from any source language into natural Khmer
         </p>
       </div>
 
@@ -156,7 +156,7 @@ export default function TranslatePage() {
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div className="flex flex-wrap items-center gap-3">
             <label className="text-xs font-medium text-[#94a3b8]">
-              រចនាប័ទ្មបកប្រែ៖
+              Translation Style:
             </label>
             <select
               value={style}
@@ -178,7 +178,7 @@ export default function TranslatePage() {
               onClick={handleTranslateAll}
             >
               <Sparkles className="w-4 h-4" />
-              <span>បកប្រែទាំងអស់ជាភាសាខ្មែរ</span>
+              <span>Translate All to Khmer</span>
             </Button>
             <Button
               variant="secondary"
@@ -187,7 +187,7 @@ export default function TranslatePage() {
               onClick={handleApproveAll}
             >
               <CheckCheck className="w-4 h-4 text-[#10b981]" />
-              <span>អនុម័តទាំងអស់</span>
+              <span>Approve All</span>
             </Button>
           </div>
         </div>
@@ -202,7 +202,7 @@ export default function TranslatePage() {
         <Card className="py-12 text-center">
           <Languages className="w-12 h-12 text-[#3b82f6] mx-auto mb-3 opacity-80" />
           <p className="text-sm text-[#94a3b8]">
-            មិនទាន់មានបន្ទាត់សន្ទនាសម្រាប់ភាពយន្តនេះទេ។ សូមចម្លងអត្ថបទ (Transcribe) ជាមុនសិន។
+            No dialogues found for this movie yet. Run Transcribe first.
           </p>
         </Card>
       ) : (
@@ -249,7 +249,7 @@ export default function TranslatePage() {
                     onChange={(e) =>
                       setEdits((prev) => ({ ...prev, [d.id]: e.target.value }))
                     }
-                    placeholder="វាយអត្ថបទបកប្រែជាភាសាខ្មែរនៅទីនេះ..."
+                    placeholder="Enter Khmer translation here..."
                     className="w-full rounded-xl bg-[#0d1225] border border-[#1e2d4a] focus:border-[#3b82f6] text-[#f1f5f9] p-3 text-sm outline-none"
                   />
                 </div>
@@ -262,7 +262,7 @@ export default function TranslatePage() {
                     onClick={() => handleSave(d)}
                   >
                     <Save className="w-3.5 h-3.5 text-[#3b82f6]" />
-                    <span>រក្សាទុក</span>
+                    <span>Save</span>
                   </Button>
                   <Button
                     size="sm"
@@ -270,7 +270,7 @@ export default function TranslatePage() {
                     onClick={() => handleApproveOne(d.id)}
                   >
                     <Check className="w-3.5 h-3.5 text-[#10b981]" />
-                    <span>អនុម័ត</span>
+                    <span>Approve</span>
                   </Button>
                   <Button
                     size="sm"
@@ -278,7 +278,7 @@ export default function TranslatePage() {
                     onClick={() => handleRetranslateOne(d)}
                   >
                     <RefreshCw className="w-3.5 h-3.5" />
-                    <span>បកប្រែឡើងវិញ</span>
+                    <span>Re-translate</span>
                   </Button>
                 </div>
               </div>

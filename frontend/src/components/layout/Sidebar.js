@@ -20,23 +20,25 @@ import {
   Clapperboard,
   Menu,
   X,
+  Radar,
 } from 'lucide-react';
 import { useState } from 'react';
 import { useAuth } from '../../hooks/useAuth';
 
 const NAV_ITEMS = [
-  { label: 'ផ្ទាំងគ្រប់គ្រង (Dashboard)', href: '/studio', icon: LayoutDashboard, exact: true },
-  { label: 'ស្វែងរកភាពយន្ត (Discovery)', href: '/studio/discovery', icon: Compass },
-  { label: 'បណ្ណាល័យភាពយន្ត (Library)', href: '/studio/library', icon: Library },
-  { label: 'ស្ទូឌីយោបញ្ចូលសំឡេងខ្មែរ', href: '/studio/translate', icon: Languages },
-  { label: 'ស្ទូឌីយោសំឡេង AI', href: '/studio/voice-studio', icon: Mic },
-  { label: 'បែបផែនសំឡេង (SFX)', href: '/studio/sound-effects', icon: Volume2 },
-  { label: 'ភ្លេងផ្ទៃក្រោយ (Music)', href: '/studio/background-music', icon: Music },
-  { label: 'កាត់តវីដេអូ (Video Editor)', href: '/studio/editor', icon: Scissors },
-  { label: 'ស្លាកសញ្ញា & ពាណិជ្ជកម្ម', href: '/studio/branding', icon: Award },
-  { label: 'បណ្ណាល័យមេឌៀ (Media)', href: '/studio/media', icon: FolderOpen },
-  { label: 'មជ្ឈមណ្ឌលនាំចេញ (Export)', href: '/studio/export-center', icon: Download },
-  { label: 'ការកំណត់ (Settings)', href: '/studio/settings', icon: Settings },
+  { label: 'Dashboard', href: '/studio', icon: LayoutDashboard, exact: true },
+  { label: 'Movie Discovery', href: '/studio/discovery', icon: Compass },
+  { label: 'Video Scraper & Downloader', href: '/studio/video-scraper', icon: Radar },
+  { label: 'Movie Library', href: '/studio/library', icon: Library },
+  { label: 'Khmer Dubbing Studio', href: '/studio/translate', icon: Languages },
+  { label: 'AI Voice Studio', href: '/studio/voice-studio', icon: Mic },
+  { label: 'Sound Effects', href: '/studio/sound-effects', icon: Volume2 },
+  { label: 'Background Music', href: '/studio/background-music', icon: Music },
+  { label: 'Video Editor', href: '/studio/editor', icon: Scissors },
+  { label: 'Branding & Ads', href: '/studio/branding', icon: Award },
+  { label: 'Media Library', href: '/studio/media', icon: FolderOpen },
+  { label: 'Export Center', href: '/studio/export-center', icon: Download },
+  { label: 'Settings', href: '/studio/settings', icon: Settings },
 ];
 
 export default function Sidebar() {
@@ -58,13 +60,13 @@ export default function Sidebar() {
             <Clapperboard className="w-5 h-5 text-white" />
           </div>
           <span className="font-bold text-sm text-[#f1f5f9]">
-            ស្ទូឌីយោភាពយន្ត AI
+            AI Khmer Movie Studio
           </span>
         </Link>
         <button
           onClick={() => setMobileOpen(!mobileOpen)}
           className="p-2 rounded-lg text-[#94a3b8] hover:text-white hover:bg-white/5"
-          aria-label="បើកម៉ឺនុយ"
+          aria-label="Toggle Menu"
         >
           {mobileOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
         </button>
@@ -99,7 +101,7 @@ export default function Sidebar() {
                 AI Khmer Movie Studio
               </h1>
               <p className="text-[11px] text-[#06b6d4] font-medium mt-0.5">
-                ស្ទូឌីយោបញ្ចូលសំឡេងខ្មែរ
+                Khmer Dubbing & AI Studio
               </p>
             </div>
           </Link>
@@ -132,29 +134,20 @@ export default function Sidebar() {
           })}
         </nav>
 
-        {/* User Profile */}
+        {/* Studio Workspace Badge */}
         <div className="p-4 border-t border-[#1e2d4a] bg-[#0a0e1a]/50">
-          <div className="flex items-center justify-between gap-3">
-            <div className="flex items-center gap-3 min-w-0">
-              <div className="w-9 h-9 rounded-full bg-gradient-to-br from-[#3b82f6] to-[#06b6d4] flex items-center justify-center text-white font-bold text-sm shrink-0">
-                {user?.name?.charAt(0)?.toUpperCase() || 'U'}
-              </div>
-              <div className="min-w-0">
-                <p className="text-sm font-medium text-[#f1f5f9] truncate">
-                  {user?.name || 'អ្នកប្រើប្រាស់'}
-                </p>
-                <p className="text-xs text-[#94a3b8] truncate">
-                  {user?.email || ''}
-                </p>
-              </div>
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-9 h-9 rounded-full bg-gradient-to-br from-[#3b82f6] to-[#06b6d4] flex items-center justify-center text-white font-bold text-sm shrink-0">
+              {user?.name?.charAt(0)?.toUpperCase() || 'K'}
             </div>
-            <button
-              onClick={logout}
-              title="ចាកចេញ"
-              className="p-2 rounded-lg text-[#94a3b8] hover:text-[#ef4444] hover:bg-red-500/10 transition-colors shrink-0"
-            >
-              <LogOut className="w-4 h-4" />
-            </button>
+            <div className="min-w-0">
+              <p className="text-sm font-medium text-[#f1f5f9] truncate">
+                {user?.name || 'Khmer Studio'}
+              </p>
+              <p className="text-xs text-[#94a3b8] truncate">
+                {user?.email || 'Local Workspace'}
+              </p>
+            </div>
           </div>
         </div>
       </aside>

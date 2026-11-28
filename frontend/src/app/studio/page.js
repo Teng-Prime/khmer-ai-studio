@@ -46,10 +46,10 @@ export default function StudioDashboardPage() {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <h1 className="text-2xl sm:text-3xl font-bold text-[#f1f5f9]">
-            សួស្តី, {user?.name || 'អ្នកដឹកនាំ'} 👋
+            Welcome, {user?.name || 'Director'} 👋
           </h1>
           <p className="text-sm text-[#94a3b8] mt-1">
-            សូមស្វាគមន៍មកកាន់ផ្ទាំងគ្រប់គ្រងស្ទូឌីយោបញ្ចូលសំឡេងភាពយន្ត AI ខ្មែរ
+            AI Khmer Movie Translation & Dubbing Studio Dashboard
           </p>
         </div>
 
@@ -57,7 +57,7 @@ export default function StudioDashboardPage() {
           <Link href="/studio/new-project">
             <Button>
               <Plus className="w-4 h-4" />
-              <span>បង្កើតគម្រោងថ្មី</span>
+              <span>New Project</span>
             </Button>
           </Link>
         </div>
@@ -66,30 +66,30 @@ export default function StudioDashboardPage() {
       {/* Stats Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
         <StatsCard
-          title="គម្រោងសរុប"
+          title="Total Projects"
           value={loading ? '...' : stats.total_projects || 0}
-          subtitle={`បានបញ្ចប់ ${stats.completed_projects || 0} គម្រោង`}
+          subtitle={`${stats.completed_projects || 0} completed`}
           icon={Film}
           accent="blue"
         />
         <StatsCard
-          title="ភាពយន្តបានផ្ទុកឡើង"
+          title="Movies Uploaded"
           value={loading ? '...' : stats.total_movies || 0}
-          subtitle={`កំពុងដំណើរការ ${stats.processing_projects || 0}`}
+          subtitle={`${stats.processing_projects || 0} processing`}
           icon={Video}
           accent="purple"
         />
         <StatsCard
-          title="ម៉ោងបញ្ចូលសំឡេង"
-          value={loading ? '...' : `${hoursDubbed} ម៉ោង`}
-          subtitle="រយៈពេលវីដេអូសរុប"
+          title="Hours Dubbed"
+          value={loading ? '...' : `${hoursDubbed} hrs`}
+          subtitle="Total video duration"
           icon={Clock}
           accent="cyan"
         />
         <StatsCard
-          title="បន្ទាត់សន្ទនាខ្មែរ"
+          title="Khmer Dialogue Lines"
           value={loading ? '...' : stats.total_khmer_lines || 0}
-          subtitle="បានបកប្រែជាភាសាខ្មែរ"
+          subtitle="Translated into Khmer"
           icon={Type}
           accent="green"
         />
@@ -101,7 +101,7 @@ export default function StudioDashboardPage() {
           className="lg:col-span-1"
           header={
             <span className="text-sm font-semibold text-[#f1f5f9]">
-              សកម្មភាពរហ័ស
+              Quick Actions
             </span>
           }
         >
@@ -113,10 +113,10 @@ export default function StudioDashboardPage() {
                 </div>
                 <div>
                   <p className="text-sm font-semibold text-[#f1f5f9]">
-                    បង្កើតគម្រោងថ្មី
+                    Create New Project
                   </p>
                   <p className="text-xs text-[#94a3b8]">
-                    ចាប់ផ្តើមគម្រោងបញ្ចូលសំឡេងខ្មែរថ្មី
+                    Start a new Khmer movie dubbing project
                   </p>
                 </div>
               </div>
@@ -129,10 +129,10 @@ export default function StudioDashboardPage() {
                 </div>
                 <div>
                   <p className="text-sm font-semibold text-[#f1f5f9]">
-                    ផ្ទុកឡើងភាពយន្ត
+                    Upload Movie
                   </p>
                   <p className="text-xs text-[#94a3b8]">
-                    MP4, MKV, MOV, WEBM រហូតដល់ 5GB
+                    MP4, MKV, MOV, WEBM up to 5GB
                   </p>
                 </div>
               </div>
@@ -146,14 +146,14 @@ export default function StudioDashboardPage() {
             <div className="flex items-center gap-2">
               <Activity className="w-4 h-4 text-[#3b82f6]" />
               <span className="text-sm font-semibold text-[#f1f5f9]">
-                ជួររង់ចាំដំណើរការ (Processing Queue)
+                Processing Queue
               </span>
             </div>
           }
         >
           {activeJobs.length === 0 ? (
             <div className="py-8 text-center text-sm text-[#94a3b8]">
-              មិនមានកិច្ចការកំពុងដំណើរការនៅពេលនេះទេ
+              No active processing jobs right now
             </div>
           ) : (
             <div className="space-y-3">
@@ -168,7 +168,7 @@ export default function StudioDashboardPage() {
                         {job.project_name} — {job.original_filename}
                       </p>
                       <p className="text-xs text-[#94a3b8]">
-                        ដំណាក់កាល: {job.job_type}
+                        Stage: {job.job_type}
                       </p>
                     </div>
                     <Badge status="processing" />
@@ -185,13 +185,13 @@ export default function StudioDashboardPage() {
       <div className="space-y-4">
         <div className="flex items-center justify-between">
           <h2 className="text-lg font-bold text-[#f1f5f9]">
-            គម្រោងភាពយន្តថ្មីៗ
+            Recent Movie Projects
           </h2>
           <Link
             href="/studio/projects"
             className="inline-flex items-center gap-1.5 text-sm text-[#3b82f6] hover:text-[#60a5fa] font-medium"
           >
-            <span>មើលទាំងអស់</span>
+            <span>View All</span>
             <ArrowRight className="w-4 h-4" />
           </Link>
         </div>
@@ -209,15 +209,15 @@ export default function StudioDashboardPage() {
           <Card className="text-center py-12">
             <Film className="w-12 h-12 text-[#3b82f6] mx-auto mb-3 opacity-80" />
             <h3 className="text-base font-semibold text-[#f1f5f9]">
-              មិនទាន់មានគម្រោងនៅឡើយទេ
+              No projects yet
             </h3>
             <p className="text-sm text-[#94a3b8] mt-1 mb-5">
-              ចាប់ផ្តើមបង្កើតគម្រោងភាពយន្តដំបូងរបស់អ្នកដើម្បីបកប្រែ និងបញ្ចូលសំឡេងខ្មែរ
+              Create your first movie project to translate and dub into Khmer
             </p>
             <Link href="/studio/new-project">
               <Button>
                 <Plus className="w-4 h-4" />
-                <span>បង្កើតគម្រោងដំបូង</span>
+                <span>Create First Project</span>
               </Button>
             </Link>
           </Card>

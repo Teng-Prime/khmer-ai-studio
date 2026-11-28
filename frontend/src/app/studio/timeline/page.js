@@ -36,7 +36,7 @@ export default function TimelinePage() {
       setDialogues(dlgRes.data.data || dlgRes.data.dialogues || []);
       setCharacters(charRes.data.data || charRes.data.characters || []);
     } catch {
-      toast.error('មិនអាចទាញយកទិន្នន័យ Timeline បានទេ');
+      toast.error('Failed to load timeline data');
     } finally {
       setLoading(false);
     }
@@ -66,9 +66,9 @@ export default function TimelinePage() {
           originalAudioVolume: originalVolume / 100,
         },
       });
-      toast.success('បានចាប់ផ្តើមធ្វើសម្លេងសម្រប និងលាយសំឡេង!');
+      toast.success('Started audio synchronization and mixing!');
     } catch (err) {
-      toast.error(err.response?.data?.message || 'មិនអាចចាប់ផ្តើមលាយសំឡេងបានទេ');
+      toast.error(err.response?.data?.message || 'Failed to start mixing');
     } finally {
       setExporting(false);
     }
@@ -80,7 +80,7 @@ export default function TimelinePage() {
         <div>
           <h1 className="text-2xl font-bold text-[#f1f5f9]">Audio Timeline</h1>
           <p className="text-sm text-[#94a3b8] mt-1">
-            មើលប្លង់សំឡេងតួអង្គខ្មែរតាមពេលវេលា និងលាយសំឡេងជាមួយភាពយន្តដើម
+            Inspect Khmer character voice tracks and mix with original movie audio
           </p>
         </div>
 
@@ -90,7 +90,7 @@ export default function TimelinePage() {
           onClick={handleMixAndExport}
         >
           <Download className="w-4 h-4" />
-          <span>ធ្វើសម្លេងសម្រប & លាយសំឡេង</span>
+          <span>Sync & Mix Audio</span>
         </Button>
       </div>
 
@@ -110,7 +110,7 @@ export default function TimelinePage() {
           <div className="flex items-center gap-3">
             <Volume2 className="w-4 h-4 text-[#06b6d4]" />
             <span className="text-xs text-[#94a3b8]">
-              កម្រិតសំឡេងដើម (Ducking):
+              Original Audio Level (Ducking):
             </span>
             <input
               type="range"
@@ -154,7 +154,7 @@ export default function TimelinePage() {
         <Card className="py-12 text-center">
           <AudioLines className="w-12 h-12 text-[#8b5cf6] mx-auto mb-3 opacity-80" />
           <p className="text-sm text-[#94a3b8]">
-            មិនទាន់មានទិន្នន័យសំឡេងសម្រាប់បង្ហាញលើ Timeline ទេ។
+            No dialogue audio blocks to display on the timeline yet.
           </p>
         </Card>
       ) : (
@@ -179,7 +179,7 @@ export default function TimelinePage() {
               {/* Original Audio Track */}
               <div className="space-y-1">
                 <p className="text-[11px] font-medium text-[#94a3b8]">
-                  សំឡេងភាពយន្តដើម ({originalVolume}%)
+                  Original Movie Audio ({originalVolume}%)
                 </p>
                 <div className="h-10 rounded-xl bg-[#0d1225] border border-[#1e2d4a] relative overflow-hidden">
                   <div className="inset-y-2 left-0 right-0 absolute bg-[#06b6d4]/20 border-y border-[#06b6d4]/40" />
@@ -189,7 +189,7 @@ export default function TimelinePage() {
               {/* Character Voice Tracks */}
               {(characters.length > 0
                 ? characters
-                : [{ id: null, name: 'សំឡេងខ្មែរទូទៅ', color: '#3b82f6' }]
+                : [{ id: null, name: 'General Khmer Voice', color: '#3b82f6' }]
               ).map((char) => {
                 const charDialogues = dialogues.filter(
                   (d) =>
@@ -200,7 +200,7 @@ export default function TimelinePage() {
                 return (
                   <div key={char.id ?? 'default'} className="space-y-1">
                     <p className="text-[11px] font-medium text-[#cbd5e1]">
-                      {char.name || `តួអង្គ #${char.id}`}
+                      {char.name || `Character #${char.id}`}
                     </p>
                     <div className="h-12 rounded-xl bg-[#0d1225] border border-[#1e2d4a] relative">
                       {charDialogues.map((d) => {

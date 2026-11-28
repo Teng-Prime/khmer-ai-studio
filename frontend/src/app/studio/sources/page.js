@@ -36,7 +36,7 @@ export default function WebsiteSourcesPage() {
       const { data } = await api.get('/sources');
       setSources(data.data || data.sources || []);
     } catch {
-      toast.error('មិនអាចទាញយកបញ្ជីប្រភពគេហទំព័របានទេ');
+      toast.error('Failed to load website sources');
     } finally {
       setLoading(false);
     }
@@ -54,11 +54,9 @@ export default function WebsiteSourcesPage() {
           s.id === source.id ? { ...s, is_enabled: !s.is_enabled } : s
         )
       );
-      toast.success(
-        source.is_enabled ? 'បានបិទប្រភព' : 'បានបើកដំណើរការប្រភព'
-      );
+      toast.success(source.is_enabled ? 'Source disabled' : 'Source enabled');
     } catch {
-      toast.error('មិនអាចផ្លាស់ប្តូរស្ថានភាពបានទេ');
+      toast.error('Failed to toggle source status');
     }
   };
 
@@ -66,9 +64,9 @@ export default function WebsiteSourcesPage() {
     setTestingId(id);
     try {
       const { data } = await api.post(`/sources/${id}/test`);
-      toast.success(data.message || 'ការតភ្ជាប់ជោគជ័យ!');
+      toast.success(data.message || 'Connection successful!');
     } catch (err) {
-      toast.error(err.response?.data?.message || 'ការសាកល្បងបរាជ័យ');
+      toast.error(err.response?.data?.message || 'Connection test failed');
     } finally {
       setTestingId(null);
     }
@@ -77,7 +75,7 @@ export default function WebsiteSourcesPage() {
   const handleAddSource = async (e) => {
     e.preventDefault();
     if (!name.trim() || !baseUrl.trim()) {
-      toast.error('សូមបញ្ចូលឈ្មោះ និង URL');
+      toast.error('Please enter source name and URL');
       return;
     }
     setSaving(true);
@@ -90,14 +88,14 @@ export default function WebsiteSourcesPage() {
         api_key: apiKey.trim() || undefined,
         permits_import: permitsImport,
       });
-      toast.success('បន្ថែមប្រភពថ្មីជោគជ័យ!');
+      toast.success('Added new source!');
       setAddOpen(false);
       setName('');
       setBaseUrl('');
       setApiKey('');
       await loadSources();
     } catch (err) {
-      toast.error(err.response?.data?.message || 'មិនអាចបន្ថែមប្រភពបានទេ');
+      toast.error(err.response?.data?.message || 'Failed to add source');
     } finally {
       setSaving(false);
     }
@@ -109,16 +107,16 @@ export default function WebsiteSourcesPage() {
         <div>
           <h1 className="text-2xl font-bold text-[#f1f5f9] flex items-center gap-2.5">
             <Globe className="w-6 h-6 text-[#06b6d4]" />
-            <span>ប្រភពគេហទំព័រ (Website Sources)</span>
+            <span>Website Sources</span>
           </h1>
           <p className="text-sm text-[#94a3b8] mt-1">
-            គ្រប់គ្រងគេហទំព័រ និង API ដែលបានភ្ជាប់សម្រាប់ស្វែងរក និងនាំចូលភាពយន្តស្របច្បាប់
+            Manage connected websites and APIs for legal movie discovery and import
           </p>
         </div>
 
         <Button onClick={() => setAddOpen(true)}>
           <Plus className="w-4 h-4" />
-          <span>បន្ថែមប្រភពថ្មី</span>
+          <span>Add New Source</span>
         </Button>
       </div>
 
@@ -158,12 +156,12 @@ export default function WebsiteSourcesPage() {
               <div className="space-y-3 text-xs">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="px-2.5 py-1 rounded-lg bg-[#0d1225] border border-[#1e2d4a] text-[#cbd5e1]">
-                    ប្រភេទ៖ {src.source_type}
+                    Type: {src.source_type}
                   </span>
                   {src.permits_import ? (
                     <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
                       <ShieldCheck className="w-3.5 h-3.5" />
-                      អនុញ្ញាតនាំចូល (Authorized)
+                      Authorized Import
                     </span>
                   ) : (
                     <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-400 border border-amber-500/30">
@@ -182,7 +180,7 @@ export default function WebsiteSourcesPage() {
                     <KeyRound className="w-3.5 h-3.5" />
                     {src.masked_api_key ||
                       src.masked_key ||
-                      (src.has_api_key || src.has_key ? '••••••••' : 'មិនត្រូវការ Key')}
+                      (src.has_api_key || src.has_key ? '••••••••' : 'No key required')}
                   </span>
 
                   <Button
@@ -204,12 +202,12 @@ export default function WebsiteSourcesPage() {
       <Modal
         isOpen={addOpen}
         onClose={() => setAddOpen(false)}
-        title="បន្ថែមប្រភពគេហទំព័រថ្មី"
+        title="Add New Website Source"
       >
         <form onSubmit={handleAddSource} className="space-y-4">
           <Input
-            label="ឈ្មោះប្រភព *"
-            placeholder="ឧ. Open Video Archive"
+            label="Source Name *"
+            placeholder="e.g. Open Video Archive"
             value={name}
             onChange={(e) => setName(e.target.value)}
             required
@@ -223,7 +221,7 @@ export default function WebsiteSourcesPage() {
           />
           <div>
             <label className="block text-xs font-medium text-[#cbd5e1] mb-1.5">
-              ប្រភេទប្រភព
+              Source Type
             </label>
             <select
               value={sourceType}
@@ -238,14 +236,14 @@ export default function WebsiteSourcesPage() {
           </div>
           <Input
             type="password"
-            label="API Key (ប្រសិនបើមាន)"
+            label="API Key (Optional)"
             placeholder="••••••••"
             value={apiKey}
             onChange={(e) => setApiKey(e.target.value)}
           />
           <label className="flex items-center justify-between p-3 rounded-xl bg-[#0d1225] border border-[#1e2d4a] cursor-pointer">
             <span className="text-sm text-[#f1f5f9]">
-              អនុញ្ញាតនាំចូលវីដេអូ (Permits Import)
+              Permits Import
             </span>
             <input
               type="checkbox"
@@ -256,10 +254,10 @@ export default function WebsiteSourcesPage() {
           </label>
           <div className="flex justify-end gap-2 pt-2">
             <Button variant="secondary" onClick={() => setAddOpen(false)}>
-              បោះបង់
+              Cancel
             </Button>
             <Button type="submit" loading={saving}>
-              រក្សាទុកប្រភព
+              Save Source
             </Button>
           </div>
         </form>

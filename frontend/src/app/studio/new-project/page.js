@@ -21,9 +21,9 @@ import { useUpload } from '../../../hooks/useUpload';
 import { SOURCE_LANGUAGES } from '../../../lib/constants';
 
 const STEPS = [
-  { id: 1, title: 'ព័ត៌មានគម្រោង', icon: FileText },
-  { id: 2, title: 'ផ្ទុកឡើងភាពយន្ត', icon: Film },
-  { id: 3, title: 'ពិនិត្យ និងបង្កើត', icon: Sparkles },
+  { id: 1, title: 'Project Info', icon: FileText },
+  { id: 2, title: 'Upload Movie', icon: Film },
+  { id: 3, title: 'Review & Create', icon: Sparkles },
 ];
 
 export default function NewProjectPage() {
@@ -40,7 +40,7 @@ export default function NewProjectPage() {
 
   const handleNext = () => {
     if (step === 1 && !name.trim()) {
-      toast.error('សូមបញ្ចូលឈ្មោះគម្រោង');
+      toast.error('Please enter a project name');
       return;
     }
     setStep((s) => Math.min(3, s + 1));
@@ -48,7 +48,7 @@ export default function NewProjectPage() {
 
   const handleCreate = async () => {
     if (!name.trim()) {
-      toast.error('សូមបញ្ចូលឈ្មោះគម្រោង');
+      toast.error('Please enter a project name');
       setStep(1);
       return;
     }
@@ -65,11 +65,11 @@ export default function NewProjectPage() {
         await uploadFile(selectedFile, project.id);
       }
 
-      toast.success('បង្កើតគម្រោងជោគជ័យ!');
+      toast.success('Project created successfully!');
       router.push(`/studio/projects/${project.id}`);
     } catch (err) {
       toast.error(
-        err.response?.data?.message || err.message || 'មានបញ្ហាក្នុងការបង្កើតគម្រោង'
+        err.response?.data?.message || err.message || 'Failed to create project'
       );
     } finally {
       setSubmitting(false);
@@ -79,9 +79,9 @@ export default function NewProjectPage() {
   return (
     <div className="max-w-3xl mx-auto space-y-8">
       <div>
-        <h1 className="text-2xl font-bold text-[#f1f5f9]">បង្កើតគម្រោងថ្មី</h1>
+        <h1 className="text-2xl font-bold text-[#f1f5f9]">Create New Project</h1>
         <p className="text-sm text-[#94a3b8] mt-1">
-          បំពេញព័ត៌មាន និងផ្ទុកឡើងភាពយន្តដើម្បីចាប់ផ្តើមបកប្រែជាភាសាខ្មែរ
+          Enter project details and upload a movie to start translating and dubbing into Khmer
         </p>
       </div>
 
@@ -107,7 +107,7 @@ export default function NewProjectPage() {
                     {done ? <Check className="w-5 h-5" /> : <Icon className="w-5 h-5" />}
                   </div>
                   <div className="hidden sm:block">
-                    <p className="text-xs text-[#64748b]">ជំហាន {s.id}</p>
+                    <p className="text-xs text-[#64748b]">Step {s.id}</p>
                     <p
                       className={`text-sm font-semibold ${
                         current || done ? 'text-[#f1f5f9]' : 'text-[#64748b]'
@@ -136,8 +136,8 @@ export default function NewProjectPage() {
           <div className="space-y-5">
             <Input
               id="projectName"
-              label="ឈ្មោះគម្រោងភាពយន្ត *"
-              placeholder="ឧទាហរណ៍៖ Avatar - បកប្រែខ្មែរ"
+              label="Project Name *"
+              placeholder="e.g., Avatar - Khmer Dub"
               value={name}
               onChange={(e) => setName(e.target.value)}
               required
@@ -148,12 +148,12 @@ export default function NewProjectPage() {
                 htmlFor="projectDesc"
                 className="block text-sm font-medium text-[#cbd5e1] mb-1.5"
               >
-                ការពិពណ៌នា
+                Description
               </label>
               <textarea
                 id="projectDesc"
                 rows={4}
-                placeholder="ព័ត៌មានបន្ថែមអំពីភាពយន្ត ឬកំណត់សម្គាល់..."
+                placeholder="Notes about this movie or dubbing style..."
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 className="w-full rounded-xl bg-[#0d1225] border border-[#1e2d4a] focus:border-[#3b82f6] text-[#f1f5f9] placeholder-[#64748b] p-3.5 text-sm outline-none transition-colors focus:ring-2 focus:ring-[#3b82f6]/20"
@@ -165,7 +165,7 @@ export default function NewProjectPage() {
                 htmlFor="sourceLang"
                 className="block text-sm font-medium text-[#cbd5e1] mb-1.5"
               >
-                ភាសាដើមនៃភាពយន្ត (គោលដៅ៖ ភាសាខ្មែរ)
+                Source Language (Target: Khmer)
               </label>
               <select
                 id="sourceLang"
@@ -187,10 +187,10 @@ export default function NewProjectPage() {
           <div className="space-y-4">
             <div>
               <h2 className="text-base font-semibold text-[#f1f5f9]">
-                ផ្ទុកឡើងឯកសារភាពយន្ត
+                Upload Movie File
               </h2>
               <p className="text-xs text-[#94a3b8] mt-1">
-                អ្នកអាចជ្រើសរើសភាពយន្តឥឡូវនេះ ឬរំលងដើម្បីផ្ទុកឡើងពេលក្រោយ។
+                You can select a movie file now or skip and upload later.
               </p>
             </div>
             <MovieUploader
@@ -203,33 +203,33 @@ export default function NewProjectPage() {
         {step === 3 && (
           <div className="space-y-5">
             <h2 className="text-base font-semibold text-[#f1f5f9]">
-              ពិនិត្យព័ត៌មានគម្រោង
+              Review Project Details
             </h2>
             <div className="rounded-xl bg-[#0d1225] border border-[#1e2d4a] p-4 space-y-3 text-sm">
               <div className="flex justify-between gap-4">
-                <span className="text-[#94a3b8]">ឈ្មោះគម្រោង៖</span>
+                <span className="text-[#94a3b8]">Project Name:</span>
                 <span className="text-[#f1f5f9] font-semibold">{name}</span>
               </div>
               <div className="flex justify-between gap-4">
-                <span className="text-[#94a3b8]">ភាសាដើម → គោលដៅ៖</span>
+                <span className="text-[#94a3b8]">Language Pair:</span>
                 <span className="text-[#06b6d4] font-medium">
-                  {sourceLanguage} → ភាសាខ្មែរ (km-KH)
+                  {sourceLanguage} → Khmer (km-KH)
                 </span>
               </div>
               <div className="flex justify-between gap-4">
-                <span className="text-[#94a3b8]">ឯកសារភាពយន្ត៖</span>
+                <span className="text-[#94a3b8]">Movie File:</span>
                 <span className="text-[#f1f5f9]">
                   {selectedFile
                     ? `${selectedFile.name} (${(
                         selectedFile.size /
                         (1024 * 1024)
                       ).toFixed(2)} MB)`
-                    : 'មិនទាន់ជ្រើសរើស (អាចផ្ទុកឡើងពេលក្រោយ)'}
+                    : 'Not selected (can upload later)'}
                 </span>
               </div>
               {description && (
                 <div className="pt-2 border-t border-[#1e2d4a]">
-                  <span className="text-[#94a3b8] block mb-1">ការពិពណ៌នា៖</span>
+                  <span className="text-[#94a3b8] block mb-1">Description:</span>
                   <p className="text-[#cbd5e1] text-xs">{description}</p>
                 </div>
               )}
@@ -238,7 +238,7 @@ export default function NewProjectPage() {
             {uploading && (
               <Progress
                 value={progress}
-                label="កំពុងបង្កើត និងផ្ទុកឡើងភាពយន្ត..."
+                label="Creating project and uploading movie..."
               />
             )}
           </div>
@@ -252,18 +252,18 @@ export default function NewProjectPage() {
             disabled={step === 1 || submitting}
           >
             <ChevronLeft className="w-4 h-4" />
-            <span>ថយក្រោយ</span>
+            <span>Back</span>
           </Button>
 
           {step < 3 ? (
             <Button onClick={handleNext}>
-              <span>បន្ទាប់</span>
+              <span>Next</span>
               <ChevronRight className="w-4 h-4" />
             </Button>
           ) : (
             <Button loading={submitting} onClick={handleCreate}>
               <Sparkles className="w-4 h-4" />
-              <span>បង្កើតគម្រោងឥឡូវនេះ</span>
+              <span>Create Project Now</span>
             </Button>
           )}
         </div>

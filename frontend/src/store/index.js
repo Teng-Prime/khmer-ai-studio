@@ -114,7 +114,7 @@ export const useStore = create((set, get) => ({
       });
       return data;
     } catch (err) {
-      const msg = err.response?.data?.message || 'មិនអាចទាញយកបញ្ជីគម្រោងបានទេ';
+      const msg = err.response?.data?.message || 'Failed to fetch projects';
       set({ projectsError: msg });
       throw err;
     } finally {

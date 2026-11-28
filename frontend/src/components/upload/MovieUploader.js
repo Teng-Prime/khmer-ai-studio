@@ -106,11 +106,11 @@ export default function MovieUploader({
           </div>
           <p className="text-base font-semibold text-[#f1f5f9]">
             {isDragActive
-              ? 'ទម្លាក់ឯកសារវីដេអូនៅទីនេះ...'
-              : 'អូស និងទម្លាក់ឯកសារភាពយន្តនៅទីនេះ ឬចុចដើម្បីជ្រើសរើស'}
+              ? 'Drop movie file here...'
+              : 'Drag and drop a movie file here, or click to browse'}
           </p>
           <p className="text-xs text-[#94a3b8] mt-2">
-            គាំទ្រទម្រង់: MP4, MKV, MOV, WEBM (ទំហំអតិបរមា 5GB)
+            Supported formats: MP4, MKV, MOV, WEBM (Max 5GB)
           </p>
         </div>
       ) : (
@@ -134,7 +134,7 @@ export default function MovieUploader({
               <button
                 onClick={handleClear}
                 className="p-1.5 rounded-lg text-[#94a3b8] hover:text-[#ef4444] hover:bg-red-500/10 transition-colors"
-                title="ដកចេញ"
+                title="Remove"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -156,8 +156,8 @@ export default function MovieUploader({
               value={progress}
               label={
                 uploadedMovie
-                  ? 'ផ្ទុកឡើងបានជោគជ័យ'
-                  : 'កំពុងផ្ទុកឡើងទៅម៉ាស៊ីនមេ...'
+                  ? 'Upload complete'
+                  : 'Uploading to server...'
               }
             />
           )}
@@ -172,7 +172,7 @@ export default function MovieUploader({
           {uploadedMovie && (
             <div className="flex items-center gap-2 text-xs text-[#10b981] bg-emerald-500/10 border border-emerald-500/20 rounded-xl px-3.5 py-2.5">
               <CheckCircle2 className="w-4 h-4 shrink-0" />
-              <span>ភាពយន្តត្រូវបានផ្ទុកឡើងដោយជោគជ័យ!</span>
+              <span>Movie uploaded successfully!</span>
             </div>
           )}
 
@@ -180,11 +180,11 @@ export default function MovieUploader({
             <div className="flex items-center justify-end gap-2">
               {uploading ? (
                 <Button variant="danger" size="sm" onClick={cancelUpload}>
-                  បោះបង់ការផ្ទុកឡើង
+                  Cancel Upload
                 </Button>
               ) : (
                 <Button size="sm" onClick={handleStartUpload}>
-                  ចាប់ផ្តើមផ្ទុកឡើង
+                  Start Upload
                 </Button>
               )}
             </div>

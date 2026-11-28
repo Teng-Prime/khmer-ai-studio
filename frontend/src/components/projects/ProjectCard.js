@@ -7,7 +7,7 @@ import Button from '../ui/Button';
 
 export default function ProjectCard({ project, onDelete }) {
   const formattedDate = project.created_at
-    ? new Date(project.created_at).toLocaleDateString('km-KH', {
+    ? new Date(project.created_at).toLocaleDateString('en-US', {
         year: 'numeric',
         month: 'short',
         day: 'numeric',
@@ -30,13 +30,13 @@ export default function ProjectCard({ project, onDelete }) {
           </h3>
         </Link>
         <p className="text-xs text-[#94a3b8] mt-1.5 line-clamp-2 min-h-[2rem]">
-          {project.description || 'គ្មានការពិពណ៌នា'}
+          {project.description || 'No description'}
         </p>
 
         <div className="mt-4 pt-3 border-t border-white/[0.06] flex flex-wrap items-center gap-3 text-xs text-[#94a3b8]">
           <span className="inline-flex items-center gap-1.5">
             <Globe className="w-3.5 h-3.5 text-[#06b6d4]" />
-            {project.source_language || 'auto'} → ខ្មែរ
+            {project.source_language || 'auto'} → Khmer
           </span>
           <span className="inline-flex items-center gap-1.5">
             <Calendar className="w-3.5 h-3.5 text-[#8b5cf6]" />
@@ -48,7 +48,7 @@ export default function ProjectCard({ project, onDelete }) {
       <div className="mt-4 pt-3 border-t border-white/[0.06] flex items-center justify-between gap-2">
         <Link href={`/studio/projects/${project.id}`} className="flex-1">
           <Button variant="secondary" size="sm" className="w-full justify-between">
-            <span>មើលគម្រោង</span>
+            <span>View Project</span>
             <ArrowRight className="w-3.5 h-3.5" />
           </Button>
         </Link>
@@ -57,7 +57,7 @@ export default function ProjectCard({ project, onDelete }) {
             variant="danger"
             size="sm"
             onClick={() => onDelete(project)}
-            aria-label="លុបគម្រោង"
+            aria-label="Delete Project"
           >
             <Trash2 className="w-3.5 h-3.5" />
           </Button>

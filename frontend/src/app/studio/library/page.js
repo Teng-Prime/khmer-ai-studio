@@ -68,7 +68,7 @@ export default function MovieLibraryPage() {
       setFolders(uniqueFolders);
       setStorage(storRes.data.data || storRes.data || { usedBytes: 0, totalItems: 0 });
     } catch {
-      toast.error('មិនអាចទាញយកបណ្ណាល័យភាពយន្តបានទេ');
+      toast.error('Failed to load movie library');
     } finally {
       setLoading(false);
     }
@@ -83,12 +83,12 @@ export default function MovieLibraryPage() {
     setBusyId(id);
     try {
       const { data } = await api.post(`/library/${id}/start-khmer-dubbing`);
-      toast.success('បានចាប់ផ្តើមបកប្រែជាភាសាខ្មែរ!');
+      toast.success('Started Khmer dubbing pipeline!');
       const projectId = data.data?.projectId || data.projectId;
       if (projectId) router.push(`/studio/projects/${projectId}`);
       else await loadLibrary();
     } catch (err) {
-      toast.error(err.response?.data?.message || 'មិនអាចចាប់ផ្តើមបកប្រែបានទេ');
+      toast.error(err.response?.data?.message || 'Failed to start dubbing');
     } finally {
       setBusyId(null);
     }
@@ -98,10 +98,10 @@ export default function MovieLibraryPage() {
     setBusyId(id);
     try {
       await api.post(`/library/${id}/pipeline/${action}`);
-      toast.success(`សកម្មភាព "${action}" ជោគជ័យ`);
+      toast.success(`Action "${action}" succeeded`);
       await loadLibrary();
     } catch (err) {
-      toast.error(err.response?.data?.message || 'សកម្មភាពបរាជ័យ');
+      toast.error(err.response?.data?.message || 'Action failed');
     } finally {
       setBusyId(null);
     }
@@ -111,10 +111,10 @@ export default function MovieLibraryPage() {
     setBusyId(id);
     try {
       await api.delete(`/library/${id}`);
-      toast.success('លុបភាពយន្តចេញពីបណ្ណាល័យជោគជ័យ');
+      toast.success('Movie removed from library');
       await loadLibrary();
     } catch {
-      toast.error('មិនអាចលុបបានទេ');
+      toast.error('Failed to delete movie');
     } finally {
       setBusyId(null);
     }
@@ -134,20 +134,20 @@ export default function MovieLibraryPage() {
         <div>
           <h1 className="text-2xl font-bold text-[#f1f5f9] flex items-center gap-2.5">
             <Library className="w-6 h-6 text-[#3b82f6]" />
-            <span>បណ្ណាល័យភាពយន្ត (Movie Library)</span>
+            <span>Movie Library</span>
           </h1>
           <p className="text-sm text-[#94a3b8] mt-1">
-            គ្រប់គ្រងភាពយន្តដែលបាននាំចូល ថតឯកសារ និងដំណើរការបកប្រែខ្មែរ
+            Manage imported movies, folders, and Khmer dubbing pipeline progress
           </p>
         </div>
         <div className="flex items-center gap-2">
           <Link href="/studio/discovery">
             <Button variant="secondary" size="sm">
-              ស្វែងរកភាពយន្ត
+              Movie Discovery
             </Button>
           </Link>
           <Link href="/studio/import-url">
-            <Button size="sm">នាំចូលតាម URL</Button>
+            <Button size="sm">Import by URL</Button>
           </Link>
         </div>
       </div>
@@ -157,7 +157,7 @@ export default function MovieLibraryPage() {
         <div className="flex items-center justify-between gap-4 mb-2">
           <div className="flex items-center gap-2 text-sm font-medium text-[#f1f5f9]">
             <HardDrive className="w-4 h-4 text-[#06b6d4]" />
-            <span>ទំហំផ្ទុកបណ្ណាល័យ ({totalCount} ភាពយន្ត)</span>
+            <span>Library Storage ({totalCount} movies)</span>
           </div>
           <span className="text-xs text-[#94a3b8]">
             {formatBytes(storage.usedBytes)} / {formatBytes(quotaBytes)}
@@ -171,7 +171,7 @@ export default function MovieLibraryPage() {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           <Input
             icon={Search}
-            placeholder="ស្វែងរកក្នុងបណ្ណាល័យ..."
+            placeholder="Search library..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
@@ -181,10 +181,10 @@ export default function MovieLibraryPage() {
             onChange={(e) => setFolderFilter(e.target.value)}
             className="rounded-xl bg-[#0d1225] border border-[#1e2d4a] text-[#f1f5f9] px-3 py-2.5 text-sm outline-none"
           >
-            <option value="all">ថតឯកសារ៖ ទាំងអស់</option>
+            <option value="all">Folder: All</option>
             {folders.map((f) => (
               <option key={f} value={f}>
-                📁 {f}
+                {f}
               </option>
             ))}
           </select>
@@ -194,7 +194,7 @@ export default function MovieLibraryPage() {
             onChange={(e) => setLanguageFilter(e.target.value)}
             className="rounded-xl bg-[#0d1225] border border-[#1e2d4a] text-[#f1f5f9] px-3 py-2.5 text-sm outline-none"
           >
-            <option value="all">ភាសាដើម៖ ទាំងអស់</option>
+            <option value="all">Language: All</option>
             <option value="en">English</option>
             <option value="zh">Chinese</option>
             <option value="ko">Korean</option>
@@ -225,10 +225,10 @@ export default function MovieLibraryPage() {
         <Card className="py-14 text-center">
           <Library className="w-12 h-12 text-[#3b82f6] mx-auto mb-3 opacity-80" />
           <p className="text-sm text-[#94a3b8] mb-4">
-            មិនទាន់មានភាពយន្តក្នុងបណ្ណាល័យទេ។
+            No movies in your library yet.
           </p>
           <Link href="/studio/discovery">
-            <Button>ស្វែងរក និងនាំចូលភាពយន្ត</Button>
+            <Button>Discover & Import Movies</Button>
           </Link>
         </Card>
       ) : (
@@ -279,7 +279,7 @@ export default function MovieLibraryPage() {
                     onClick={() => handleStartDubbing(item.id)}
                   >
                     <Sparkles className="w-3.5 h-3.5" />
-                    <span>ចាប់ផ្ដើមបកប្រែជាភាសាខ្មែរ</span>
+                    <span>Start Khmer Dubbing</span>
                   </Button>
                 )}
 
@@ -287,7 +287,7 @@ export default function MovieLibraryPage() {
                   <Link href={`/studio/projects/${item.project_id}`} className="flex-1">
                     <Button size="sm" variant="secondary" className="w-full">
                       <ExternalLink className="w-3.5 h-3.5" />
-                      <span>បន្តគម្រោង</span>
+                      <span>Resume Project</span>
                     </Button>
                   </Link>
                 )}
@@ -327,7 +327,7 @@ export default function MovieLibraryPage() {
                 <Button
                   size="sm"
                   variant="danger"
-                  title="លុប"
+                  title="Delete"
                   loading={busyId === item.id}
                   onClick={() => handleDelete(item.id)}
                 >

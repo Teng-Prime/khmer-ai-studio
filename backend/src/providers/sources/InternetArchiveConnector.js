@@ -36,7 +36,16 @@ class InternetArchiveConnector extends BaseSourceConnector {
     }
 
     if (filters.year) terms.push(`year:${Number(filters.year)}`);
-    if (filters.language) terms.push(`language:(${filters.language})`);
+    if (filters.language) {
+      const langMap = {
+        en: '(eng OR English)',
+        zh: '(chi OR zho OR Chinese)',
+        ko: '(kor OR Korean)',
+        ja: '(jpn OR Japanese)',
+        th: '(tha OR Thai)',
+      };
+      terms.push(`language:${langMap[filters.language] || `(${filters.language})`}`);
+    }
     if (filters.genre) terms.push(`subject:(${filters.genre})`);
 
     const params = new URLSearchParams({

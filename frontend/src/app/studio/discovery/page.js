@@ -55,9 +55,7 @@ export default function MovieDiscoveryPage() {
       const list = data.data?.results || data.results || data.data || [];
       setResults(Array.isArray(list) ? list : []);
     } catch (err) {
-      toast.error(
-        err.response?.data?.message || 'មិនអាចស្វែងរកភាពយន្តបានទេ'
-      );
+      toast.error(err.response?.data?.message || 'Failed to search movies');
     } finally {
       setLoading(false);
     }
@@ -65,7 +63,7 @@ export default function MovieDiscoveryPage() {
 
   useEffect(() => {
     handleSearch();
-  }, [category]); // trigger on category change
+  }, [category]);
 
   const handleImport = async (movie) => {
     const key = `${movie.sourceName || movie.source}-${movie.externalId || movie.id}`;
@@ -86,11 +84,9 @@ export default function MovieDiscoveryPage() {
       });
       const imported = data.data || data.libraryItem || data;
       setImportedMap((prev) => ({ ...prev, [key]: imported }));
-      toast.success('នាំចូលភាពយន្តទៅបណ្ណាល័យជោគជ័យ!');
+      toast.success('Movie imported to library!');
     } catch (err) {
-      toast.error(
-        err.response?.data?.message || 'មិនអាចនាំចូលភាពយន្តបានទេ'
-      );
+      toast.error(err.response?.data?.message || 'Failed to import movie');
     } finally {
       setImportingId(null);
     }
@@ -101,16 +97,14 @@ export default function MovieDiscoveryPage() {
     try {
       const { data } = await api.post(`/library/${libraryId}/start-khmer-dubbing`);
       const projectId = data.data?.projectId || data.projectId;
-      toast.success('បានចាប់ផ្តើមដំណើរការបកប្រែជាភាសាខ្មែរ!');
+      toast.success('Started Khmer dubbing pipeline!');
       if (projectId) {
         router.push(`/studio/projects/${projectId}`);
       } else {
         router.push('/studio/library');
       }
     } catch (err) {
-      toast.error(
-        err.response?.data?.message || 'មិនអាចចាប់ផ្តើមបកប្រែបានទេ'
-      );
+      toast.error(err.response?.data?.message || 'Failed to start dubbing');
     } finally {
       setDubbingId(null);
     }
@@ -121,10 +115,10 @@ export default function MovieDiscoveryPage() {
       <div>
         <h1 className="text-2xl font-bold text-[#f1f5f9] flex items-center gap-2.5">
           <Compass className="w-6 h-6 text-[#06b6d4]" />
-          <span>ស្វែងរកភាពយន្ត (Movie Discovery)</span>
+          <span>Movie Discovery</span>
         </h1>
         <p className="text-sm text-[#94a3b8] mt-1">
-          ស្វែងរកភាពយន្តសាធារណៈ និងទិន្នន័យភាពយន្តពីប្រភពផ្លូវការ ដើម្បីនាំចូលមកបកប្រែជាភាសាខ្មែរ
+          Discover public-domain and authorized movies from connected sources to import and dub into Khmer
         </p>
       </div>
 
@@ -141,14 +135,14 @@ export default function MovieDiscoveryPage() {
             <div className="flex-1">
               <Input
                 icon={Search}
-                placeholder="ស្វែងរកចំណងជើងភាពយន្ត តួសម្តែង ឬអ្នកដឹកនាំ..."
+                placeholder="Search movie title, actor, or director..."
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
               />
             </div>
             <Button type="submit" loading={loading}>
               <Search className="w-4 h-4" />
-              <span>ស្វែងរក</span>
+              <span>Search</span>
             </Button>
           </div>
 
@@ -158,17 +152,17 @@ export default function MovieDiscoveryPage() {
               onChange={(e) => setLanguage(e.target.value)}
               className="rounded-xl bg-[#0d1225] border border-[#1e2d4a] text-[#f1f5f9] px-3 py-2 text-xs outline-none"
             >
-              <option value="">ភាសាដើម៖ ទាំងអស់</option>
-              <option value="en">អង់គ្លេស (English)</option>
-              <option value="zh">ចិន (Chinese)</option>
-              <option value="ko">កូរ៉េ (Korean)</option>
-              <option value="ja">ជប៉ុន (Japanese)</option>
-              <option value="th">ថៃ (Thai)</option>
+              <option value="">Language: All</option>
+              <option value="en">English</option>
+              <option value="zh">Chinese</option>
+              <option value="ko">Korean</option>
+              <option value="ja">Japanese</option>
+              <option value="th">Thai</option>
             </select>
 
             <input
               type="text"
-              placeholder="ប្រទេស (ឧ. US, CN, KR)"
+              placeholder="Country (e.g. US, CN, KR)"
               value={country}
               onChange={(e) => setCountry(e.target.value)}
               className="rounded-xl bg-[#0d1225] border border-[#1e2d4a] text-[#f1f5f9] placeholder-[#64748b] px-3 py-2 text-xs outline-none"
@@ -176,7 +170,7 @@ export default function MovieDiscoveryPage() {
 
             <input
               type="text"
-              placeholder="ឆ្នាំផលិត (ឧ. 2024)"
+              placeholder="Release Year (e.g. 2024)"
               value={year}
               onChange={(e) => setYear(e.target.value)}
               className="rounded-xl bg-[#0d1225] border border-[#1e2d4a] text-[#f1f5f9] placeholder-[#64748b] px-3 py-2 text-xs outline-none"
@@ -184,7 +178,7 @@ export default function MovieDiscoveryPage() {
 
             <input
               type="text"
-              placeholder="ប្រភេទ (Genre)"
+              placeholder="Genre"
               value={genre}
               onChange={(e) => setGenre(e.target.value)}
               className="rounded-xl bg-[#0d1225] border border-[#1e2d4a] text-[#f1f5f9] placeholder-[#64748b] px-3 py-2 text-xs outline-none"
@@ -192,7 +186,7 @@ export default function MovieDiscoveryPage() {
 
             <input
               type="text"
-              placeholder="តួសម្តែង / អ្នកដឹកនាំ"
+              placeholder="Actor / Director"
               value={person}
               onChange={(e) => setPerson(e.target.value)}
               className="rounded-xl bg-[#0d1225] border border-[#1e2d4a] text-[#f1f5f9] placeholder-[#64748b] px-3 py-2 text-xs outline-none"
@@ -222,13 +216,13 @@ export default function MovieDiscoveryPage() {
       {loading ? (
         <div className="py-20 flex flex-col items-center justify-center gap-3">
           <Spinner size="lg" />
-          <p className="text-sm text-[#94a3b8]">កំពុងស្វែងរកភាពយន្ត...</p>
+          <p className="text-sm text-[#94a3b8]">Searching movies...</p>
         </div>
       ) : results.length === 0 ? (
         <Card className="py-14 text-center">
           <Film className="w-12 h-12 text-[#3b82f6] mx-auto mb-3 opacity-80" />
           <p className="text-sm text-[#94a3b8]">
-            រកមិនឃើញភាពយន្តទេ សូមសាកល្បងពាក្យគន្លឹះ ឬប្រភេទផ្សេងទៀត។
+            No movies found. Try a different keyword or category.
           </p>
         </Card>
       ) : (
@@ -265,12 +259,12 @@ export default function MovieDiscoveryPage() {
                       {permitsImport ? (
                         <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-500/85 text-[10px] font-medium text-white">
                           <ShieldCheck className="w-3 h-3" />
-                          អនុញ្ញាតនាំចូល
+                          Authorized Import
                         </span>
                       ) : (
                         <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-500/85 text-[10px] font-medium text-white">
                           <ShieldAlert className="w-3 h-3" />
-                          ទិន្នន័យ/ផ្លូវការ
+                          Metadata / Official
                         </span>
                       )}
                     </div>
@@ -281,7 +275,7 @@ export default function MovieDiscoveryPage() {
                       {movie.title}
                     </h3>
                     <p className="text-xs text-[#94a3b8] line-clamp-2 min-h-[2rem]">
-                      {movie.description || 'គ្មានការពិពណ៌នា'}
+                      {movie.description || 'No description'}
                     </p>
                     <div className="flex flex-wrap items-center gap-3 text-[11px] text-[#64748b] pt-1">
                       <span className="inline-flex items-center gap-1">
@@ -291,7 +285,7 @@ export default function MovieDiscoveryPage() {
                       {movie.duration && (
                         <span className="inline-flex items-center gap-1">
                           <Clock className="w-3 h-3 text-[#8b5cf6]" />
-                          {Math.round(Number(movie.duration) / 60)} នាទី
+                          {Math.round(Number(movie.duration) / 60)} min
                         </span>
                       )}
                       {(movie.releaseYear || movie.year) && (
@@ -311,7 +305,7 @@ export default function MovieDiscoveryPage() {
                         onClick={() => handleStartKhmerDubbing(imported.id)}
                       >
                         <Sparkles className="w-3.5 h-3.5" />
-                        <span>ចាប់ផ្ដើមបកប្រែជាភាសាខ្មែរ</span>
+                        <span>Start Khmer Dubbing</span>
                       </Button>
                     ) : (
                       <Button
@@ -322,7 +316,7 @@ export default function MovieDiscoveryPage() {
                         onClick={() => handleImport(movie)}
                       >
                         <Download className="w-3.5 h-3.5 text-[#06b6d4]" />
-                        <span>នាំចូលភាពយន្ត (Import)</span>
+                        <span>Import Movie</span>
                       </Button>
                     )
                   ) : (
@@ -334,7 +328,7 @@ export default function MovieDiscoveryPage() {
                     >
                       <Button size="sm" variant="secondary" className="w-full">
                         <ExternalLink className="w-3.5 h-3.5 text-[#f59e0b]" />
-                        <span>មើលតំណផ្លូវការ</span>
+                        <span>Open Official Link</span>
                       </Button>
                     </a>
                   )}

@@ -12,8 +12,8 @@ import Input from '../../../components/ui/Input';
 import Spinner from '../../../components/ui/Spinner';
 
 const KHMER_VOICES = [
-  { id: 'km-KH-Standard-A', label: 'km-KH-Standard-A (ស្រី)' },
-  { id: 'km-KH-Standard-B', label: 'km-KH-Standard-B (ប្រុស)' },
+  { id: 'km-KH-Standard-A', label: 'km-KH-Standard-A (Female)' },
+  { id: 'km-KH-Standard-B', label: 'km-KH-Standard-B (Male)' },
 ];
 
 export default function CharactersPage() {
@@ -47,7 +47,7 @@ export default function CharactersPage() {
       });
       setForms(map);
     } catch {
-      toast.error('មិនអាចទាញយកបញ្ជីតួអង្គបានទេ');
+      toast.error('Failed to load characters');
     } finally {
       setLoading(false);
     }
@@ -68,10 +68,10 @@ export default function CharactersPage() {
     setSavingId(charId);
     try {
       await api.put(`/characters/${charId}`, forms[charId]);
-      toast.success('រក្សាទុកព័ត៌មានតួអង្គជោគជ័យ');
+      toast.success('Character updated successfully');
       await loadCharacters();
     } catch {
-      toast.error('មិនអាចរក្សាទុកតួអង្គបានទេ');
+      toast.error('Failed to update character');
     } finally {
       setSavingId(null);
     }
@@ -80,9 +80,9 @@ export default function CharactersPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-[#f1f5f9]">គ្រប់គ្រងតួអង្គ</h1>
+        <h1 className="text-2xl font-bold text-[#f1f5f9]">Characters & Voices</h1>
         <p className="text-sm text-[#94a3b8] mt-1">
-          កំណត់ឈ្មោះ ភេទ រចនាប័ទ្មសំឡេង និងសំឡេង AI ខ្មែរសម្រាប់តួអង្គនីមួយៗ
+          Configure character names, gender, Khmer voice styles, and AI voice IDs
         </p>
       </div>
 
@@ -101,7 +101,7 @@ export default function CharactersPage() {
         <Card className="py-12 text-center">
           <Users className="w-12 h-12 text-[#06b6d4] mx-auto mb-3 opacity-80" />
           <p className="text-sm text-[#94a3b8]">
-            មិនទាន់មានតួអង្គត្រូវបានរកឃើញសម្រាប់ភាពយន្តនេះទេ។
+            No characters detected for this movie yet.
           </p>
         </Card>
       ) : (
@@ -119,19 +119,19 @@ export default function CharactersPage() {
                         style={{ backgroundColor: form.color || '#3b82f6' }}
                       />
                       <span className="text-sm font-semibold text-[#f1f5f9]">
-                        {c.name || `តួអង្គ #${c.id}`}
+                        {c.name || `Character #${c.id}`}
                       </span>
                     </div>
                     <span className="inline-flex items-center gap-1 text-xs text-[#94a3b8]">
                       <MessageSquare className="w-3.5 h-3.5" />
-                      {c.dialogue_count ?? 0} បន្ទាត់
+                      {c.dialogue_count ?? 0} lines
                     </span>
                   </div>
                 }
               >
                 <div className="space-y-4">
                   <Input
-                    label="ឈ្មោះតួអង្គ"
+                    label="Character Name"
                     value={form.name || ''}
                     onChange={(e) => updateField(c.id, 'name', e.target.value)}
                   />
@@ -139,7 +139,7 @@ export default function CharactersPage() {
                   <div className="grid grid-cols-2 gap-3">
                     <div>
                       <label className="block text-xs font-medium text-[#cbd5e1] mb-1.5">
-                        ភេទ
+                        Gender
                       </label>
                       <select
                         value={form.gender || 'unknown'}
@@ -148,15 +148,15 @@ export default function CharactersPage() {
                         }
                         className="w-full rounded-xl bg-[#0d1225] border border-[#1e2d4a] text-[#f1f5f9] px-3 py-2 text-sm outline-none"
                       >
-                        <option value="male">ប្រុស (Male)</option>
-                        <option value="female">ស្រី (Female)</option>
-                        <option value="unknown">មិនស្គាល់ (Unknown)</option>
+                        <option value="male">Male</option>
+                        <option value="female">Female</option>
+                        <option value="unknown">Unknown</option>
                       </select>
                     </div>
 
                     <div>
                       <label className="block text-xs font-medium text-[#cbd5e1] mb-1.5">
-                        រចនាប័ទ្មសំឡេងខ្មែរ
+                        Khmer Voice Style
                       </label>
                       <select
                         value={form.voice_style || 'male_deep'}
@@ -187,10 +187,10 @@ export default function CharactersPage() {
                         className="w-full rounded-xl bg-[#0d1225] border border-[#1e2d4a] text-[#f1f5f9] px-3 py-2 text-sm outline-none"
                       >
                         <option value="google_cloud_tts">
-                          Google Cloud TTS (✅ ខ្មែរ)
+                          Google Cloud TTS (Khmer Supported)
                         </option>
                         <option value="elevenlabs">
-                          ElevenLabs (⚠️ កំណត់)
+                          ElevenLabs (Limited Khmer)
                         </option>
                       </select>
                     </div>
@@ -222,7 +222,7 @@ export default function CharactersPage() {
                       onClick={() => handleSave(c.id)}
                     >
                       <Save className="w-3.5 h-3.5" />
-                      <span>រក្សាទុកតួអង្គ</span>
+                      <span>Save Character</span>
                     </Button>
                   </div>
                 </div>

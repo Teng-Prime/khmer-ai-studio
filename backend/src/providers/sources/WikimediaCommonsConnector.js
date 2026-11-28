@@ -15,7 +15,22 @@ class WikimediaCommonsConnector extends BaseSourceConnector {
    * Search openly licensed CC/Public Domain videos on Wikimedia Commons (srnamespace=6).
    */
   async search(queryText = '', filters = {}) {
-    const q = queryText && queryText.trim() ? `${queryText.trim()} filetype:video` : 'film filetype:video';
+    const catMap = {
+      popular: 'film filetype:video',
+      latest: 'short film filetype:video',
+      chinese: 'china OR chinese film filetype:video',
+      korean: 'korea OR korean film filetype:video',
+      japanese: 'japan OR japanese film filetype:video',
+      thai: 'thailand OR thai film filetype:video',
+      english: 'english movie filetype:video',
+      animation: 'animation cartoon filetype:video',
+      tv_series: 'television series filetype:video',
+      public_domain: 'public domain movie filetype:video',
+    };
+    const q =
+      queryText && queryText.trim()
+        ? `${queryText.trim()} filetype:video`
+        : catMap[filters.category] || 'film filetype:video';
     const params = new URLSearchParams({
       action: 'query',
       generator: 'search',

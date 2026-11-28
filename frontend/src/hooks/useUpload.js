@@ -50,12 +50,12 @@ export function useUpload() {
             setUploadedMovie(data.movie);
             resolve(data.movie);
           } else {
-            const msg = data.message || 'ការផ្ទុកឡើងបរាជ័យ';
+            const msg = data.message || 'Upload failed';
             setError(msg);
             reject(new Error(msg));
           }
         } catch {
-          const msg = 'មិនអាចអានចម្លើយពីម៉ាស៊ីនមេបានទេ';
+          const msg = 'Unable to parse server response';
           setError(msg);
           reject(new Error(msg));
         }
@@ -63,14 +63,14 @@ export function useUpload() {
 
       xhr.onerror = () => {
         setUploading(false);
-        const msg = 'មានបញ្ហាតភ្ជាប់បណ្តាញពេលផ្ទុកឡើង';
+        const msg = 'Network error occurred during upload';
         setError(msg);
         reject(new Error(msg));
       };
 
       xhr.onabort = () => {
         setUploading(false);
-        const msg = 'ការផ្ទុកឡើងត្រូវបានបោះបង់';
+        const msg = 'Upload was cancelled';
         setError(msg);
         reject(new Error(msg));
       };

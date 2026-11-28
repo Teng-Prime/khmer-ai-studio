@@ -7,7 +7,7 @@ export default function Progress({ value = 0, label, showPercent = true, classNa
     <div className={`w-full ${className}`}>
       {(label || showPercent) && (
         <div className="flex items-center justify-between text-xs mb-1.5">
-          <span className="text-[#94a3b8]">{label || 'វឌ្ឍនភាព'}</span>
+          <span className="text-[#94a3b8]">{label || 'Progress'}</span>
           {showPercent && (
             <span className="text-[#f1f5f9] font-semibold">{clamped}%</span>
           )}

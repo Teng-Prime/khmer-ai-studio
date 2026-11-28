@@ -94,9 +94,9 @@ export default function VideoEditorPage() {
       await api.delete(`/timeline/clips/${selectedClip.id}`);
       pushHistory(clips.filter((c) => c.id !== selectedClip.id));
       setSelectedClip(null);
-      toast.success('បានលុប Clip');
+      toast.success('Clip deleted');
     } catch {
-      toast.error('មិនអាចលុប Clip បានទេ');
+      toast.error('Failed to delete clip');
     }
   }, [selectedClip, clips]);
 
@@ -125,14 +125,14 @@ export default function VideoEditorPage() {
   }, [handleUndo, handleRedo, handleDeleteSelected, selectedClip]);
 
   const runSmartTool = async (toolId, label) => {
-    if (!movieId) return toast.error('សូមជ្រើសរើសភាពយន្តជាមុនសិន');
+    if (!movieId) return toast.error('Please select a movie first');
     setRunningTool(toolId);
     try {
       await api.post(`/smart-tools/${movieId}/run`, { tool: toolId });
-      toast.success(`បានអនុវត្ត៖ ${label}`);
+      toast.success(`Applied: ${label}`);
       await loadTimeline();
     } catch (err) {
-      toast.error(err.response?.data?.message || `មិនអាចអនុវត្ត ${label} បានទេ`);
+      toast.error(err.response?.data?.message || `Failed to run ${label}`);
     } finally {
       setRunningTool('');
     }
@@ -151,10 +151,10 @@ export default function VideoEditorPage() {
         <div>
           <h1 className="text-2xl font-bold text-[#f1f5f9] flex items-center gap-2.5">
             <Scissors className="w-6 h-6 text-[#3b82f6]" />
-            <span>កម្មវិធីកាត់តវីដេអូ (Video Editor)</span>
+            <span>Video Editor</span>
           </h1>
           <p className="text-xs text-[#94a3b8] mt-0.5">
-            Easy Mode (១ ចុច) និង Pro Mode (9-Track Timeline + 14 Smart AI Tools)
+            Easy Mode (One-Click) and Pro Mode (9-Track Timeline + 14 Smart AI Tools)
           </p>
         </div>
 
@@ -232,22 +232,22 @@ export default function VideoEditorPage() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           <Card bodyClassName="p-5 space-y-3">
             <Volume2 className="w-7 h-7 text-[#f59e0b]" />
-            <h3 className="text-base font-semibold">AI Sound Effects (១ ចុច)</h3>
+            <h3 className="text-base font-semibold">AI Sound Effects (One-Click)</h3>
             <p className="text-xs text-[#94a3b8]">
-              វិភាគឈុតឆាក និងបញ្ចូលបែបផែនសំឡេងដោយស្វ័យប្រវត្តិ។
+              Automatically analyze scenes and insert matching sound effects.
             </p>
             <Button
               size="sm"
               loading={runningTool === 'auto_sfx'}
               onClick={async () => {
-                if (!movieId) return toast.error('សូមជ្រើសរើសភាពយន្តជាមុនសិន');
+                if (!movieId) return toast.error('Please select a movie first');
                 setRunningTool('auto_sfx');
                 try {
                   await api.post(`/sfx/analyze/${movieId}`);
-                  toast.success('AI បានបញ្ចូល SFX ស្វ័យប្រវត្តិ!');
+                  toast.success('AI inserted sound effects!');
                   await loadTimeline();
                 } catch {
-                  toast.error('មិនអាចបន្ថែម SFX បានទេ');
+                  toast.error('Failed to insert SFX');
                 } finally {
                   setRunningTool('');
                 }
@@ -255,7 +255,7 @@ export default function VideoEditorPage() {
               className="w-full"
             >
               <Sparkles className="w-3.5 h-3.5" />
-              <span>បន្ថែម SFX ស្វ័យប្រវត្តិ</span>
+              <span>Auto-Insert SFX</span>
             </Button>
           </Card>
 
@@ -263,20 +263,20 @@ export default function VideoEditorPage() {
             <Music className="w-7 h-7 text-[#10b981]" />
             <h3 className="text-base font-semibold">AI Background Music + Ducking</h3>
             <p className="text-xs text-[#94a3b8]">
-              ជ្រើសរើសភ្លេងផ្ទៃក្រោយ និងបន្ថយសំឡេងភ្លេងពេលតួអង្គនិយាយ។
+              Select fitting background music and duck volume during Khmer dialogue.
             </p>
             <Button
               size="sm"
               loading={runningTool === 'auto_music'}
               onClick={async () => {
-                if (!movieId) return toast.error('សូមជ្រើសរើសភាពយន្តជាមុនសិន');
+                if (!movieId) return toast.error('Please select a movie first');
                 setRunningTool('auto_music');
                 try {
                   await api.post(`/music/analyze/${movieId}`);
-                  toast.success('AI បានបញ្ចូលភ្លេងស្វ័យប្រវត្តិ!');
+                  toast.success('AI selected background music!');
                   await loadTimeline();
                 } catch {
-                  toast.error('មិនអាចបន្ថែមភ្លេងបានទេ');
+                  toast.error('Failed to select music');
                 } finally {
                   setRunningTool('');
                 }
@@ -284,7 +284,7 @@ export default function VideoEditorPage() {
               className="w-full"
             >
               <Sparkles className="w-3.5 h-3.5" />
-              <span>បន្ថែមភ្លេងស្វ័យប្រវត្តិ</span>
+              <span>Auto-Select Music</span>
             </Button>
           </Card>
 
@@ -292,7 +292,7 @@ export default function VideoEditorPage() {
             <Sliders className="w-7 h-7 text-[#06b6d4]" />
             <h3 className="text-base font-semibold">Auto Audio Balancing</h3>
             <p className="text-xs text-[#94a3b8]">
-              លៃតម្រូវកម្រិតសំឡេងនិយាយខ្មែរ SFX និងភ្លេងឱ្យមានតុល្យភាព។
+              Balance Khmer voice, SFX, and background music loudness levels.
             </p>
             <Button
               size="sm"
@@ -301,7 +301,7 @@ export default function VideoEditorPage() {
               className="w-full"
             >
               <Sparkles className="w-3.5 h-3.5" />
-              <span>លៃតម្រូវសំឡេងស្វ័យប្រវត្តិ</span>
+              <span>Auto-Balance Audio</span>
             </Button>
           </Card>
 
@@ -309,11 +309,11 @@ export default function VideoEditorPage() {
             <Award className="w-7 h-7 text-[#8b5cf6]" />
             <h3 className="text-base font-semibold">Auto Logo Placement</h3>
             <p className="text-xs text-[#94a3b8]">
-              ដាក់ស្លាកសញ្ញាឆានែលរបស់អ្នកនៅទីតាំងសមស្រប។
+              Place your channel logo and watermark in the optimal corner.
             </p>
             <Link href="/studio/branding">
               <Button size="sm" variant="secondary" className="w-full">
-                គ្រប់គ្រង Logo & Watermark
+                Manage Logo & Watermark
               </Button>
             </Link>
           </Card>
@@ -322,11 +322,11 @@ export default function VideoEditorPage() {
             <Megaphone className="w-7 h-7 text-[#ef4444]" />
             <h3 className="text-base font-semibold">Simple Ad Insertion</h3>
             <p className="text-xs text-[#94a3b8]">
-              បញ្ចូលវីដេអូពាណិជ្ជកម្មនៅដើម កណ្តាល ឬចុងភាពយន្ត។
+              Insert pre-roll, mid-roll, or post-roll advertisement video clips.
             </p>
             <Link href="/studio/branding">
               <Button size="sm" variant="secondary" className="w-full">
-                បញ្ចូលវីដេអូពាណិជ្ជកម្ម
+                Manage Ad Clips
               </Button>
             </Link>
           </Card>
@@ -335,11 +335,11 @@ export default function VideoEditorPage() {
             <Download className="w-7 h-7 text-[#3b82f6]" />
             <h3 className="text-base font-semibold">Quick Export</h3>
             <p className="text-xs text-[#94a3b8]">
-              នាំចេញភាពយន្តខ្មែររួចរាល់ក្នុងកម្រិត HD / 1080p / 4K។
+              Export your finished Khmer-dubbed movie in HD, 1080p, or 4K.
             </p>
             <Link href="/studio/export-center">
               <Button size="sm" className="w-full">
-                ទៅកាន់ Export Center
+                Go to Export Center
               </Button>
             </Link>
           </Card>
@@ -358,7 +358,7 @@ export default function VideoEditorPage() {
                     className="w-full h-full"
                   />
                 ) : (
-                  <p className="text-xs text-[#64748b]">ជ្រើសរើសភាពយន្តដើម្បីមើលជាមុន</p>
+                  <p className="text-xs text-[#64748b]">Select a movie to preview</p>
                 )}
               </div>
               <div className="flex flex-wrap items-center justify-between gap-2">
@@ -385,7 +385,7 @@ export default function VideoEditorPage() {
                       onClick={handleDeleteSelected}
                     >
                       <Trash2 className="w-4 h-4" />
-                      <span>លុប Clip</span>
+                      <span>Delete Clip</span>
                     </Button>
                   )}
                 </div>
@@ -495,7 +495,7 @@ export default function VideoEditorPage() {
       <Modal
         isOpen={shortcutsOpen}
         onClose={() => setShortcutsOpen(false)}
-        title="ផ្លូវកាត់ក្តារចុច (Keyboard Shortcuts)"
+        title="Keyboard Shortcuts"
       >
         <div className="space-y-2.5 text-sm">
           <div className="flex justify-between py-1.5 border-b border-white/10">

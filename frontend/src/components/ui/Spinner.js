@@ -13,7 +13,7 @@ export default function Spinner({ size = 'md', className = '' }) {
         SIZES[size] || SIZES.md
       } ${className}`}
       role="status"
-      aria-label="កំពុងផ្ទុក"
+      aria-label="Loading"
     />
   );
 }

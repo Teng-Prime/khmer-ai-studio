@@ -24,7 +24,7 @@ export default function ScrapingHistoryPage() {
         setScrapingJobs(payload.scrapingJobs || payload.scraping || []);
         setDownloadJobs(payload.downloadJobs || payload.downloads || []);
       } catch {
-        toast.error('មិនអាចទាញយកប្រវត្តិស្វែងរកបានទេ');
+        toast.error('Failed to load scraping history');
       } finally {
         if (active) setLoading(false);
       }
@@ -42,10 +42,10 @@ export default function ScrapingHistoryPage() {
       <div>
         <h1 className="text-2xl font-bold text-[#f1f5f9] flex items-center gap-2.5">
           <Clock className="w-6 h-6 text-[#06b6d4]" />
-          <span>ប្រវត្តិស្វែងរក និងនាំចូល (Scraping History)</span>
+          <span>Scraping & Import History</span>
         </h1>
         <p className="text-sm text-[#94a3b8] mt-1">
-          តាមដានប្រវត្តិស្វែងរកភាពយន្ត ការទាញយក និងព័ត៌មានអាជ្ញាប័ណ្ណ (License / Attribution)
+          Track movie discovery searches, download jobs, and license attributions
         </p>
       </div>
 
@@ -59,7 +59,7 @@ export default function ScrapingHistoryPage() {
           }`}
         >
           <Search className="w-4 h-4" />
-          <span>ប្រវត្តិស្វែងរក ({scrapingJobs.length})</span>
+          <span>Scraping Jobs ({scrapingJobs.length})</span>
         </button>
         <button
           onClick={() => setTab('downloads')}
@@ -70,7 +70,7 @@ export default function ScrapingHistoryPage() {
           }`}
         >
           <Download className="w-4 h-4" />
-          <span>ប្រវត្តិទាញយក/នាំចូល ({downloadJobs.length})</span>
+          <span>Download / Import Jobs ({downloadJobs.length})</span>
         </button>
       </div>
 
@@ -81,7 +81,7 @@ export default function ScrapingHistoryPage() {
       ) : list.length === 0 ? (
         <Card className="py-12 text-center">
           <Clock className="w-12 h-12 text-[#3b82f6] mx-auto mb-3 opacity-80" />
-          <p className="text-sm text-[#94a3b8]">មិនទាន់មានប្រវត្តិនៅឡើយទេ</p>
+          <p className="text-sm text-[#94a3b8]">No history records yet</p>
         </Card>
       ) : (
         <div className="space-y-3">
@@ -105,8 +105,8 @@ export default function ScrapingHistoryPage() {
                     />
                   </div>
                   <p className="text-xs text-[#94a3b8]">
-                    ប្រភព៖ {job.source_name || job.source || '—'} •{' '}
-                    {new Date(job.created_at).toLocaleString('km-KH')}
+                    Source: {job.source_name || job.source || '—'} •{' '}
+                    {new Date(job.created_at).toLocaleString('en-US')}
                   </p>
                   {(job.license || job.attribution) && (
                     <p className="text-[11px] text-[#06b6d4]">

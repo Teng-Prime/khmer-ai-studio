@@ -44,7 +44,7 @@ export default function HistoryPage() {
         });
         if (active) setExportsList(collected);
       } catch {
-        toast.error('មិនអាចទាញយកប្រវត្តិការងារបានទេ');
+        toast.error('Failed to load job history');
       } finally {
         if (active) setLoading(false);
       }
@@ -69,9 +69,9 @@ export default function HistoryPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-[#f1f5f9]">ប្រវត្តិការងារ</h1>
+        <h1 className="text-2xl font-bold text-[#f1f5f9]">Job History</h1>
         <p className="text-sm text-[#94a3b8] mt-1">
-          តាមដានប្រវត្តិគម្រោង និងការនាំចេញភាពយន្តភាសាខ្មែរទាំងអស់
+          Track all Khmer movie export jobs and project activity
         </p>
       </div>
 
@@ -87,14 +87,14 @@ export default function HistoryPage() {
               <div className="flex items-center gap-2">
                 <History className="w-4 h-4 text-[#10b981]" />
                 <span className="text-sm font-semibold text-[#f1f5f9]">
-                  ប្រវត្តិការនាំចេញ (Export Jobs)
+                  Export Jobs
                 </span>
               </div>
             }
           >
             {exportsList.length === 0 ? (
               <p className="text-sm text-[#94a3b8] py-6 text-center">
-                មិនទាន់មានប្រវត្តិការនាំចេញនៅឡើយទេ
+                No export jobs found yet
               </p>
             ) : (
               <div className="space-y-3">
@@ -106,13 +106,13 @@ export default function HistoryPage() {
                     <div className="space-y-1.5 flex-1">
                       <div className="flex items-center gap-2.5">
                         <span className="text-sm font-semibold text-[#f1f5f9]">
-                          {job.project_name || `គម្រោង #${job.project_id}`}
+                          {job.project_name || `Project #${job.project_id}`}
                         </span>
                         <Badge status={job.status === 'queued' ? 'processing' : job.status} />
                       </div>
                       <p className="text-xs text-[#94a3b8]">
-                        {job.output_filename || 'កំពុងរៀបចំឯកសារ...'} •{' '}
-                        {new Date(job.created_at).toLocaleString('km-KH')}
+                        {job.output_filename || 'Preparing file...'} •{' '}
+                        {new Date(job.created_at).toLocaleString('en-US')}
                       </p>
                       {job.status === 'processing' && (
                         <Progress value={job.progress || 0} className="max-w-md pt-1" />
@@ -126,7 +126,7 @@ export default function HistoryPage() {
                           onClick={() => handleDownload(job.id, 'mp4')}
                         >
                           <Download className="w-3.5 h-3.5" />
-                          <span>ទាញយក MP4</span>
+                          <span>Download MP4</span>
                         </Button>
                       </div>
                     )}
@@ -142,14 +142,14 @@ export default function HistoryPage() {
               <div className="flex items-center gap-2">
                 <Film className="w-4 h-4 text-[#3b82f6]" />
                 <span className="text-sm font-semibold text-[#f1f5f9]">
-                  សកម្មភាពគម្រោងទាំងអស់
+                  Recent Project Activity
                 </span>
               </div>
             }
           >
             {projects.length === 0 ? (
               <p className="text-sm text-[#94a3b8] py-6 text-center">
-                មិនទាន់មានគម្រោងទេ
+                No projects found
               </p>
             ) : (
               <div className="divide-y divide-white/[0.06]">
@@ -161,8 +161,8 @@ export default function HistoryPage() {
                     <div>
                       <p className="font-medium text-[#f1f5f9]">{p.name}</p>
                       <p className="text-xs text-[#94a3b8]">
-                        បានធ្វើបច្ចុប្បន្នភាព៖{' '}
-                        {new Date(p.updated_at || p.created_at).toLocaleString('km-KH')}
+                        Updated:{' '}
+                        {new Date(p.updated_at || p.created_at).toLocaleString('en-US')}
                       </p>
                     </div>
                     <Badge status={p.status} />

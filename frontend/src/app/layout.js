@@ -2,14 +2,14 @@ import { Toaster } from 'react-hot-toast';
 import './globals.css';
 
 export const metadata = {
-  title: 'ស្ទូឌីយោភាពយន្ត AI ខ្មែរ | AI Khmer Movie Studio',
+  title: 'AI Khmer Movie Studio',
   description:
-    'កម្មវិធីបកប្រែ និងបញ្ចូលសំឡេងភាពយន្តពីគ្រប់ភាសាទៅជាភាសាខ្មែរដោយប្រើ AI',
+    'Professional AI platform to translate and dub movies from any language into Khmer',
 };
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="km" className="dark">
+    <html lang="en" className="dark">
       <body className="bg-[#0a0e1a] text-[#f1f5f9] antialiased selection:bg-[#3b82f6]/30 selection:text-white">
         {children}
         <Toaster

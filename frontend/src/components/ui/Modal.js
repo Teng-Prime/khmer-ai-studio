@@ -26,7 +26,7 @@ export default function Modal({ isOpen, onClose, title, children, maxWidth = 'ma
           <button
             onClick={onClose}
             className="p-1.5 rounded-lg text-[#94a3b8] hover:text-[#f1f5f9] hover:bg-white/5 transition-colors"
-            aria-label="បិទ"
+            aria-label="Close"
           >
             <X className="w-5 h-5" />
           </button>

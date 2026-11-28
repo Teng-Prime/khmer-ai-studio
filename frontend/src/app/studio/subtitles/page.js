@@ -42,7 +42,7 @@ export default function SubtitlesPage() {
       });
       setEdits(map);
     } catch {
-      toast.error('មិនអាចទាញយកអក្សររត់បានទេ');
+      toast.error('Failed to load subtitles');
     } finally {
       setLoading(false);
     }
@@ -61,10 +61,10 @@ export default function SubtitlesPage() {
         end_time: Number(item.end_time),
         khmer_text: item.khmer_text,
       });
-      toast.success('រក្សាទុក Subtitle ជោគជ័យ');
+      toast.success('Subtitle saved');
       await loadDialogues();
     } catch {
-      toast.error('មិនអាចរក្សាទុក Subtitle បានទេ');
+      toast.error('Failed to save subtitle');
     } finally {
       setSavingId(null);
     }
@@ -87,10 +87,10 @@ export default function SubtitlesPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold text-[#f1f5f9]">
-            កែសម្រួល Subtitle
+            Subtitle Editor
           </h1>
           <p className="text-sm text-[#94a3b8] mt-1">
-            កែសម្រួលពេលវេលា អត្ថបទភាសាខ្មែរ និងនាំចេញឯកសារ .SRT / .VTT
+            Edit Khmer subtitle timestamps, text, styling, and export .SRT / .VTT files
           </p>
         </div>
 
@@ -101,14 +101,14 @@ export default function SubtitlesPage() {
             onClick={() => handleExportSubtitles('srt')}
           >
             <Download className="w-4 h-4" />
-            <span>ទាញយក .SRT</span>
+            <span>Download .SRT</span>
           </Button>
           <Button
             disabled={!movieId || dialogues.length === 0}
             onClick={() => handleExportSubtitles('vtt')}
           >
             <Download className="w-4 h-4" />
-            <span>ទាញយក .VTT</span>
+            <span>Download .VTT</span>
           </Button>
         </div>
       </div>
@@ -126,7 +126,7 @@ export default function SubtitlesPage() {
           <div className="flex items-center gap-2">
             <Type className="w-4 h-4 text-[#3b82f6]" />
             <span className="text-sm font-semibold text-[#f1f5f9]">
-              រចនាប័ទ្មអក្សររត់ខ្មែរ (Preview Styling)
+              Khmer Subtitle Preview Styling
             </span>
           </div>
         }
@@ -134,7 +134,7 @@ export default function SubtitlesPage() {
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 items-center">
           <div>
             <label className="flex justify-between text-xs text-[#94a3b8] mb-1">
-              <span>ទំហំអក្សរ (Font Size)</span>
+              <span>Font Size</span>
               <span className="text-[#f1f5f9]">{fontSize}px</span>
             </label>
             <input
@@ -149,7 +149,7 @@ export default function SubtitlesPage() {
 
           <div>
             <label className="block text-xs text-[#94a3b8] mb-1">
-              ពណ៌អក្សរ
+              Text Color
             </label>
             <div className="flex items-center gap-2">
               <input
@@ -164,15 +164,15 @@ export default function SubtitlesPage() {
 
           <div>
             <label className="block text-xs text-[#94a3b8] mb-1">
-              ទីតាំងបង្ហាញ
+              Position
             </label>
             <select
               value={position}
               onChange={(e) => setPosition(e.target.value)}
               className="w-full rounded-xl bg-[#0d1225] border border-[#1e2d4a] text-[#f1f5f9] px-3 py-2 text-sm outline-none"
             >
-              <option value="bottom">ខាងក្រោម (Bottom)</option>
-              <option value="top">ខាងលើ (Top)</option>
+              <option value="bottom">Bottom</option>
+              <option value="top">Top</option>
             </select>
           </div>
         </div>
@@ -183,7 +183,7 @@ export default function SubtitlesPage() {
               className="text-center font-medium drop-shadow"
               style={{ fontSize: `${fontSize}px`, color: textColor }}
             >
-              គំរូអក្សររត់ភាសាខ្មែរនៅលើអេក្រង់
+              Sample Khmer Subtitle Preview
             </p>
           )}
           <div />
@@ -192,7 +192,7 @@ export default function SubtitlesPage() {
               className="text-center font-medium drop-shadow"
               style={{ fontSize: `${fontSize}px`, color: textColor }}
             >
-              គំរូអក្សររត់ភាសាខ្មែរនៅលើអេក្រង់
+              Sample Khmer Subtitle Preview
             </p>
           )}
         </div>
@@ -207,7 +207,7 @@ export default function SubtitlesPage() {
         <Card className="py-12 text-center">
           <Subtitles className="w-12 h-12 text-[#3b82f6] mx-auto mb-3 opacity-80" />
           <p className="text-sm text-[#94a3b8]">
-            មិនទាន់មានអក្សររត់សម្រាប់ភាពយន្តនេះទេ។
+            No subtitles found for this movie yet.
           </p>
         </Card>
       ) : (
@@ -265,7 +265,7 @@ export default function SubtitlesPage() {
                         {d.original_text}
                       </span>
                       <span className={tooLong ? 'text-[#f59e0b]' : 'text-[#64748b]'}>
-                        {charCount} តួអក្សរ {tooLong ? '(វែងពេក)' : ''}
+                        {charCount} chars {tooLong ? '(Too long)' : ''}
                       </span>
                     </div>
                   </div>
@@ -278,7 +278,7 @@ export default function SubtitlesPage() {
                       onClick={() => handleSave(d.id)}
                     >
                       <Save className="w-3.5 h-3.5 text-[#3b82f6]" />
-                      <span>រក្សាទុក</span>
+                      <span>Save</span>
                     </Button>
                   </div>
                 </div>

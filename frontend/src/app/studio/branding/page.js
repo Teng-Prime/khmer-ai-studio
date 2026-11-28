@@ -12,18 +12,18 @@ import {
   QrCode,
 } from 'lucide-react';
 import toast from 'react-hot-toast';
-import api, { UPLOAD_BASE_URL } from '../../../lib/api';
+import api from '../../../lib/api';
 import ProjectMovieSelector from '../../../components/projects/ProjectMovieSelector';
 import Card from '../../../components/ui/Card';
 import Button from '../../../components/ui/Button';
 import Input from '../../../components/ui/Input';
 
 const POSITION_PRESETS = {
-  'top-left': { x: 5, y: 8, label: 'លើ-ឆ្វេង' },
-  'top-right': { x: 80, y: 8, label: 'លើ-ស្តាំ' },
-  'bottom-left': { x: 5, y: 80, label: 'ក្រោម-ឆ្វេង' },
-  'bottom-right': { x: 80, y: 80, label: 'ក្រោម-ស្តាំ' },
-  custom: { x: 50, y: 50, label: 'ផ្ទាល់ខ្លួន (Drag)' },
+  'top-left': { x: 5, y: 8, label: 'Top-Left' },
+  'top-right': { x: 80, y: 8, label: 'Top-Right' },
+  'bottom-left': { x: 5, y: 80, label: 'Bottom-Left' },
+  'bottom-right': { x: 80, y: 80, label: 'Bottom-Right' },
+  custom: { x: 50, y: 50, label: 'Custom (Drag)' },
 };
 
 export default function BrandingPage() {
@@ -58,13 +58,13 @@ export default function BrandingPage() {
   const [adPlacement, setAdPlacement] = useState('start');
   const [adInsertAt, setAdInsertAt] = useState(0);
   const [adLabel, setAdLabel] = useState(true);
-  const [adLabelText, setAdLabelText] = useState('ពាណិជ្ជកម្ម (Ad)');
+  const [adLabelText, setAdLabelText] = useState('Sponsored Ad');
   const [savingAd, setSavingAd] = useState(false);
 
   // Promo element state
   const [promoType, setPromoType] = useState('text');
   const [promoTitle, setPromoTitle] = useState('Promo Overlay');
-  const [promoContent, setPromoContent] = useState('ចុច Subscribe ដើម្បីទស្សនាភាពយន្តខ្មែរថ្មីៗ!');
+  const [promoContent, setPromoContent] = useState('Subscribe for more Khmer-dubbed movies!');
   const [savingPromo, setSavingPromo] = useState(false);
 
   const loadData = useCallback(async () => {
@@ -103,8 +103,8 @@ export default function BrandingPage() {
 
   const handleSaveLogo = async (e) => {
     e.preventDefault();
-    if (!movieId) return toast.error('សូមជ្រើសរើសភាពយន្តជាមុនសិន');
-    if (!logoFile) return toast.error('សូមជ្រើសរើសរូបភាព Logo (PNG/JPG/SVG)');
+    if (!movieId) return toast.error('Please select a movie first');
+    if (!logoFile) return toast.error('Please select a Logo image (PNG/JPG/SVG)');
     setSavingLogo(true);
     try {
       const fd = new FormData();
@@ -125,11 +125,11 @@ export default function BrandingPage() {
       await api.post('/branding/overlay', fd, {
         headers: { 'Content-Type': 'multipart/form-data' },
       });
-      toast.success('រក្សាទុក Logo & Watermark ជោគជ័យ!');
+      toast.success('Logo & Watermark saved!');
       setLogoFile(null);
       await loadData();
     } catch (err) {
-      toast.error(err.response?.data?.message || 'មិនអាចរក្សាទុក Logo បានទេ');
+      toast.error(err.response?.data?.message || 'Failed to save Logo');
     } finally {
       setSavingLogo(false);
     }
@@ -137,8 +137,8 @@ export default function BrandingPage() {
 
   const handleUploadAd = async (e) => {
     e.preventDefault();
-    if (!movieId) return toast.error('សូមជ្រើសរើសភាពយន្តជាមុនសិន');
-    if (!adFile) return toast.error('សូមជ្រើសរើសវីដេអូពាណិជ្ជកម្ម');
+    if (!movieId) return toast.error('Please select a movie first');
+    if (!adFile) return toast.error('Please select an advertisement video');
     setSavingAd(true);
     try {
       const fd = new FormData();
@@ -153,11 +153,11 @@ export default function BrandingPage() {
       await api.post('/branding/ads', fd, {
         headers: { 'Content-Type': 'multipart/form-data' },
       });
-      toast.success('បន្ថែមវីដេអូពាណិជ្ជកម្មជោគជ័យ!');
+      toast.success('Advertisement video added!');
       setAdFile(null);
       await loadData();
     } catch (err) {
-      toast.error(err.response?.data?.message || 'មិនអាចបន្ថែមពាណិជ្ជកម្មបានទេ');
+      toast.error(err.response?.data?.message || 'Failed to add advertisement');
     } finally {
       setSavingAd(false);
     }
@@ -165,7 +165,7 @@ export default function BrandingPage() {
 
   const handleSavePromo = async (e) => {
     e.preventDefault();
-    if (!movieId) return toast.error('សូមជ្រើសរើសភាពយន្តជាមុនសិន');
+    if (!movieId) return toast.error('Please select a movie first');
     setSavingPromo(true);
     try {
       await api.post('/branding/overlay', {
@@ -177,10 +177,10 @@ export default function BrandingPage() {
         pos_x: 5,
         pos_y: 82,
       });
-      toast.success('រក្សាទុកធាតុផ្សព្វផ្សាយជោគជ័យ!');
+      toast.success('Promotional overlay saved!');
       await loadData();
     } catch (err) {
-      toast.error(err.response?.data?.message || 'មិនអាចរក្សាទុកបានទេ');
+      toast.error(err.response?.data?.message || 'Failed to save overlay');
     } finally {
       setSavingPromo(false);
     }
@@ -189,20 +189,20 @@ export default function BrandingPage() {
   const handleDeleteBranding = async (id) => {
     try {
       await api.delete(`/branding/overlay/${id}`);
-      toast.success('លុបជោគជ័យ');
+      toast.success('Deleted');
       await loadData();
     } catch {
-      toast.error('មិនអាចលុបបានទេ');
+      toast.error('Failed to delete');
     }
   };
 
   const handleDeleteAd = async (id) => {
     try {
       await api.delete(`/branding/ads/${id}`);
-      toast.success('លុបពាណិជ្ជកម្មជោគជ័យ');
+      toast.success('Advertisement deleted');
       await loadData();
     } catch {
-      toast.error('មិនអាចលុបបានទេ');
+      toast.error('Failed to delete advertisement');
     }
   };
 
@@ -211,10 +211,10 @@ export default function BrandingPage() {
       <div>
         <h1 className="text-2xl font-bold text-[#f1f5f9] flex items-center gap-2.5">
           <Award className="w-6 h-6 text-[#8b5cf6]" />
-          <span>ស្លាកសញ្ញា & ពាណិជ្ជកម្ម (Branding & Ads)</span>
+          <span>Branding & Ads</span>
         </h1>
         <p className="text-sm text-[#94a3b8] mt-1">
-          ដាក់ Logo, Watermark, វីដេអូពាណិជ្ជកម្ម (Ad Clips), QR Code និងធាតុផ្សព្វផ្សាយលើភាពយន្ត
+          Add channel Logos, Watermarks, Advertisement Videos, QR Codes, and Promotional Overlays
         </p>
       </div>
 
@@ -252,7 +252,7 @@ export default function BrandingPage() {
 
       {tab === 'logo' && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          <Card className="lg:col-span-7" header={<span className="text-sm font-semibold">កំណត់ទីតាំង Logo (Drag inside frame)</span>}>
+          <Card className="lg:col-span-7" header={<span className="text-sm font-semibold">Logo Position Preview (Drag inside frame)</span>}>
             <div
               ref={previewRef}
               onPointerMove={handlePreviewPointerMove}
@@ -261,7 +261,7 @@ export default function BrandingPage() {
               className="relative aspect-video rounded-xl bg-gradient-to-br from-[#0a0e1a] to-[#1a2035] border border-[#1e2d4a] overflow-hidden select-none"
             >
               <div className="absolute inset-0 flex items-center justify-center text-xs text-[#64748b]">
-                ផ្ទៃវីដេអូគំរូ (16:9) — អូស Logo ដើម្បីផ្លាស់ប្តូរទីតាំង
+                Video Frame (16:9) — Drag Logo to reposition
               </div>
               <div
                 onPointerDown={() => setDragging(true)}
@@ -278,16 +278,16 @@ export default function BrandingPage() {
             </div>
           </Card>
 
-          <Card className="lg:col-span-5" header={<span className="text-sm font-semibold">ការកំណត់ Logo</span>}>
+          <Card className="lg:col-span-5" header={<span className="text-sm font-semibold">Logo Settings</span>}>
             <form onSubmit={handleSaveLogo} className="space-y-3.5">
               <Input
-                label="ឈ្មោះ Logo"
+                label="Logo Name"
                 value={logoName}
                 onChange={(e) => setLogoName(e.target.value)}
               />
               <div>
                 <label className="block text-xs font-medium text-[#cbd5e1] mb-1">
-                  រូបភាព Logo (PNG / JPG / SVG)
+                  Logo Image (PNG / JPG / SVG)
                 </label>
                 <input
                   type="file"
@@ -299,7 +299,7 @@ export default function BrandingPage() {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs text-[#94a3b8] mb-1">ទីតាំងគំរូ</label>
+                  <label className="block text-xs text-[#94a3b8] mb-1">Position Preset</label>
                   <select
                     value={preset}
                     onChange={(e) => handlePresetChange(e.target.value)}
@@ -322,7 +322,7 @@ export default function BrandingPage() {
                     }}
                     className="w-full rounded-xl bg-[#0d1225] border border-[#1e2d4a] text-[#f1f5f9] px-3 py-2 text-xs outline-none"
                   >
-                    <option value="none">គ្មាន</option>
+                    <option value="none">None</option>
                     <option value="fade">Fade In/Out</option>
                     <option value="slide">Slide</option>
                   </select>
@@ -332,7 +332,7 @@ export default function BrandingPage() {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="flex justify-between text-xs text-[#94a3b8]">
-                    <span>ទំហំ (Scale)</span>
+                    <span>Scale</span>
                     <span>{scale}x</span>
                   </label>
                   <input
@@ -347,7 +347,7 @@ export default function BrandingPage() {
                 </div>
                 <div>
                   <label className="flex justify-between text-xs text-[#94a3b8]">
-                    <span>ភាពថ្លា (Opacity)</span>
+                    <span>Opacity</span>
                     <span>{Math.round(opacity * 100)}%</span>
                   </label>
                   <input
@@ -365,13 +365,13 @@ export default function BrandingPage() {
               <div className="grid grid-cols-2 gap-3">
                 <Input
                   type="number"
-                  label="ចាប់ផ្តើម (វិនាទី)"
+                  label="Start Time (sec)"
                   value={startTime}
                   onChange={(e) => setStartTime(Number(e.target.value))}
                 />
                 <Input
                   type="number"
-                  label="បញ្ចប់ (ទទេ=ទាំងអស់)"
+                  label="End Time (empty = full)"
                   value={endTime}
                   onChange={(e) => setEndTime(e.target.value)}
                 />
@@ -379,7 +379,7 @@ export default function BrandingPage() {
 
               <Button type="submit" loading={savingLogo} className="w-full">
                 <Save className="w-4 h-4" />
-                <span>រក្សាទុក Logo & Watermark</span>
+                <span>Save Logo & Watermark</span>
               </Button>
             </form>
           </Card>
@@ -388,16 +388,16 @@ export default function BrandingPage() {
 
       {tab === 'ads' && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <Card header={<span className="text-sm font-semibold">ផ្ទុកឡើងវីដេអូពាណិជ្ជកម្ម (Ad Clip)</span>}>
+          <Card header={<span className="text-sm font-semibold">Upload Advertisement Clip</span>}>
             <form onSubmit={handleUploadAd} className="space-y-4">
               <Input
-                label="ចំណងជើងពាណិជ្ជកម្ម"
+                label="Ad Title"
                 value={adTitle}
                 onChange={(e) => setAdTitle(e.target.value)}
               />
               <div>
                 <label className="block text-xs font-medium text-[#cbd5e1] mb-1">
-                  វីដេអូពាណិជ្ជកម្ម (.mp4, .mov, .webm)
+                  Ad Video (.mp4, .mov, .webm)
                 </label>
                 <input
                   type="file"
@@ -408,28 +408,28 @@ export default function BrandingPage() {
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs text-[#94a3b8] mb-1">ទីតាំងដាក់ (Placement)</label>
+                  <label className="block text-xs text-[#94a3b8] mb-1">Placement</label>
                   <select
                     value={adPlacement}
                     onChange={(e) => setAdPlacement(e.target.value)}
                     className="w-full rounded-xl bg-[#0d1225] border border-[#1e2d4a] text-[#f1f5f9] px-3 py-2 text-sm outline-none"
                   >
-                    <option value="start">ដើមវីដេអូ (Start / Pre-roll)</option>
-                    <option value="timestamp">កណ្តាលវីដេអូ (Timestamp)</option>
-                    <option value="end">ចុងវីដេអូ (End / Post-roll)</option>
+                    <option value="start">Start (Pre-roll)</option>
+                    <option value="timestamp">Mid-roll (Timestamp)</option>
+                    <option value="end">End (Post-roll)</option>
                   </select>
                 </div>
                 {adPlacement === 'timestamp' && (
                   <Input
                     type="number"
-                    label="វិនាទី (Insert At)"
+                    label="Insert At (sec)"
                     value={adInsertAt}
                     onChange={(e) => setAdInsertAt(Number(e.target.value))}
                   />
                 )}
               </div>
               <label className="flex items-center justify-between p-3 rounded-xl bg-[#0d1225] border border-[#1e2d4a] text-xs">
-                <span>បង្ហាញស្លាកពាណិជ្ជកម្ម ({adLabelText})</span>
+                <span>Show Ad Label ({adLabelText})</span>
                 <input
                   type="checkbox"
                   checked={adLabel}
@@ -439,15 +439,15 @@ export default function BrandingPage() {
               </label>
               <Button type="submit" loading={savingAd} className="w-full">
                 <Upload className="w-4 h-4" />
-                <span>បន្ថែមវីដេអូពាណិជ្ជកម្ម</span>
+                <span>Add Advertisement Clip</span>
               </Button>
             </form>
           </Card>
 
-          <Card header={<span className="text-sm font-semibold">បញ្ជីពាណិជ្ជកម្ម ({adClips.length})</span>}>
+          <Card header={<span className="text-sm font-semibold">Advertisement Clips ({adClips.length})</span>}>
             {adClips.length === 0 ? (
               <p className="text-sm text-[#94a3b8] py-8 text-center">
-                មិនទាន់មានវីដេអូពាណិជ្ជកម្មទេ
+                No advertisement clips added yet
               </p>
             ) : (
               <div className="space-y-3">
@@ -459,7 +459,7 @@ export default function BrandingPage() {
                     <div>
                       <p className="text-sm font-semibold text-[#f1f5f9]">{ad.title}</p>
                       <p className="text-xs text-[#94a3b8]">
-                        ទីតាំង: {ad.placement} {ad.placement === 'timestamp' ? `@ ${ad.insert_at}s` : ''}
+                        Placement: {ad.placement} {ad.placement === 'timestamp' ? `@ ${ad.insert_at}s` : ''}
                       </p>
                     </div>
                     <button
@@ -478,44 +478,44 @@ export default function BrandingPage() {
 
       {tab === 'promo' && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <Card header={<span className="text-sm font-semibold">បន្ថែមធាតុផ្សព្វផ្សាយ (Promo / QR / Subscribe)</span>}>
+          <Card header={<span className="text-sm font-semibold">Add Promotional Element (Promo / QR / Subscribe)</span>}>
             <form onSubmit={handleSavePromo} className="space-y-4">
               <div>
-                <label className="block text-xs text-[#94a3b8] mb-1">ប្រភេទធាតុ</label>
+                <label className="block text-xs text-[#94a3b8] mb-1">Element Type</label>
                 <select
                   value={promoType}
                   onChange={(e) => setPromoType(e.target.value)}
                   className="w-full rounded-xl bg-[#0d1225] border border-[#1e2d4a] text-[#f1f5f9] px-3.5 py-2.5 text-sm outline-none"
                 >
-                  <option value="text">អក្សរផ្សព្វផ្សាយ (Text Overlay)</option>
-                  <option value="subscribe">ប៊ូតុង Subscribe / Follow</option>
-                  <option value="social">តំណបណ្តាញសង្គម (Social Media)</option>
-                  <option value="url">គេហទំព័រ (Website URL)</option>
+                  <option value="text">Text Overlay</option>
+                  <option value="subscribe">Subscribe / Follow Animation</option>
+                  <option value="social">Social Media Links</option>
+                  <option value="url">Website URL</option>
                   <option value="qr">QR Code Overlay</option>
                 </select>
               </div>
               <Input
-                label="ឈ្មោះ"
+                label="Name"
                 value={promoTitle}
                 onChange={(e) => setPromoTitle(e.target.value)}
               />
               <Input
-                label="ខ្លឹមសារ / URL / អត្ថបទ"
+                label="Content / URL / Text"
                 icon={promoType === 'qr' ? QrCode : Type}
                 value={promoContent}
                 onChange={(e) => setPromoContent(e.target.value)}
               />
               <Button type="submit" loading={savingPromo} className="w-full">
                 <Save className="w-4 h-4" />
-                <span>រក្សាទុកធាតុផ្សព្វផ្សាយ</span>
+                <span>Save Promotional Element</span>
               </Button>
             </form>
           </Card>
 
-          <Card header={<span className="text-sm font-semibold">ធាតុ Branding ទាំងអស់ ({brandingItems.length})</span>}>
+          <Card header={<span className="text-sm font-semibold">All Branding Elements ({brandingItems.length})</span>}>
             {brandingItems.length === 0 ? (
               <p className="text-sm text-[#94a3b8] py-8 text-center">
-                មិនទាន់មានធាតុ Branding ទេ
+                No branding elements yet
               </p>
             ) : (
               <div className="space-y-2.5">

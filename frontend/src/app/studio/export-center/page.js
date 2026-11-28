@@ -68,7 +68,7 @@ export default function ExportCenterPage() {
 
   const handleStartExport = async () => {
     if (!projectId || !movieId) {
-      toast.error('សូមជ្រើសរើសគម្រោង និងភាពយន្តជាមុនសិន');
+      toast.error('Please select a project and movie first');
       return;
     }
     setExporting(true);
@@ -88,9 +88,9 @@ export default function ExportCenterPage() {
         includeSfx,
       });
       setJob(data.data || data.job || { id: data.jobId, status: 'queued', progress: 0 });
-      toast.success('បានចាប់ផ្តើមនាំចេញភាពយន្ត!');
+      toast.success('Export job started!');
     } catch (err) {
-      toast.error(err.response?.data?.message || 'មិនអាចនាំចេញបានទេ');
+      toast.error(err.response?.data?.message || 'Failed to start export');
     } finally {
       setExporting(false);
     }
@@ -114,10 +114,10 @@ export default function ExportCenterPage() {
       <div>
         <h1 className="text-2xl font-bold text-[#f1f5f9] flex items-center gap-2.5">
           <Download className="w-6 h-6 text-[#3b82f6]" />
-          <span>មជ្ឈមណ្ឌលនាំចេញ (Export Studio)</span>
+          <span>Export Studio</span>
         </h1>
         <p className="text-sm text-[#94a3b8] mt-1">
-          នាំចេញភាពយន្តភាសាខ្មែរពេញលេញជាមួយ Logo, ភ្លេង, SFX, ពាណិជ្ជកម្ម និងអក្សររត់ខ្មែរ
+          Export your complete Khmer-dubbed movie with Logo, Background Music, SFX, Ads, and Subtitles
         </p>
       </div>
 
@@ -132,7 +132,7 @@ export default function ExportCenterPage() {
         {/* Settings */}
         <Card
           className="lg:col-span-7"
-          header={<span className="text-sm font-semibold">ការកំណត់គុណភាពវីដេអូ</span>}
+          header={<span className="text-sm font-semibold">Video Export Settings</span>}
         >
           <div className="space-y-5">
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
@@ -188,12 +188,12 @@ export default function ExportCenterPage() {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
               {[
-                ['ដុតអក្សររត់ខ្មែរ (Burn Subtitles)', burnSubtitles, setBurnSubtitles],
-                ['បង្កើតឯកសារ .SRT ដាច់ដោយឡែក', separateSrt, setSeparateSrt],
-                ['រួមបញ្ចូល Logo & Watermark', includeLogo, setIncludeLogo],
-                ['រួមបញ្ចូលវីដេអូពាណិជ្ជកម្ម (Ads)', includeAds, setIncludeAds],
-                ['រួមបញ្ចូលភ្លេងផ្ទៃក្រោយ (Music)', includeMusic, setIncludeMusic],
-                ['រួមបញ្ចូល Sound Effects (SFX)', includeSfx, setIncludeSfx],
+                ['Burn Khmer Subtitles', burnSubtitles, setBurnSubtitles],
+                ['Generate Separate .SRT File', separateSrt, setSeparateSrt],
+                ['Include Logo & Watermark', includeLogo, setIncludeLogo],
+                ['Include Advertisement Clips', includeAds, setIncludeAds],
+                ['Include Background Music', includeMusic, setIncludeMusic],
+                ['Include Sound Effects (SFX)', includeSfx, setIncludeSfx],
               ].map(([label, val, setter]) => (
                 <label
                   key={label}
@@ -215,18 +215,18 @@ export default function ExportCenterPage() {
         {/* Summary & Progress */}
         <Card
           className="lg:col-span-5"
-          header={<span className="text-sm font-semibold">សង្ខេប & ទាញយក</span>}
+          header={<span className="text-sm font-semibold">Summary & Download</span>}
         >
           <div className="space-y-4">
             <div className="p-4 rounded-xl bg-[#0d1225] border border-[#1e2d4a] space-y-2 text-xs">
               <div className="flex justify-between">
-                <span className="text-[#94a3b8]">គុណភាព៖</span>
+                <span className="text-[#94a3b8]">Quality:</span>
                 <span className="text-[#f1f5f9] font-semibold">
                   {resolution.toUpperCase()} • {fps}fps • {codec.toUpperCase()}
                 </span>
               </div>
               <div className="flex justify-between">
-                <span className="text-[#94a3b8]">ទំហំប៉ាន់ស្មាន៖</span>
+                <span className="text-[#94a3b8]">Estimated Size:</span>
                 <span className="text-[#06b6d4] font-semibold">
                   {estimate?.estimatedMb || estimate?.estimatedSizeMb
                     ? `${estimate.estimatedMb || estimate.estimatedSizeMb} MB`
@@ -243,20 +243,20 @@ export default function ExportCenterPage() {
               className="w-full"
             >
               <Sparkles className="w-4 h-4" />
-              <span>ចាប់ផ្តើមនាំចេញភាពយន្ត (Start Export)</span>
+              <span>Start Export</span>
             </Button>
 
             {job && (
               <div className="space-y-3 pt-2 border-t border-white/10">
                 <Progress
                   value={job.progress || 0}
-                  label={`ស្ថានភាព៖ ${job.status}`}
+                  label={`Status: ${job.status}`}
                 />
                 {job.status === 'completed' && (
                   <div className="space-y-3">
                     <div className="flex items-center gap-2 text-xs text-[#10b981]">
                       <CheckCircle2 className="w-4 h-4" />
-                      <span>ការនាំចេញបានបញ្ចប់ដោយជោគជ័យ!</span>
+                      <span>Export completed successfully!</span>
                     </div>
                     {job.output_path && (
                       <video
@@ -272,7 +272,7 @@ export default function ExportCenterPage() {
                         onClick={() => handleDownload('mp4')}
                       >
                         <Film className="w-3.5 h-3.5" />
-                        <span>ទាញយក MP4</span>
+                        <span>Download MP4</span>
                       </Button>
                       {separateSrt && (
                         <Button
@@ -280,7 +280,7 @@ export default function ExportCenterPage() {
                           variant="secondary"
                           onClick={() => handleDownload('srt')}
                         >
-                          <span>ទាញយក .SRT</span>
+                          <span>Download .SRT</span>
                         </Button>
                       )}
                     </div>

@@ -54,7 +54,7 @@ export default function BackgroundMusicPage() {
       });
       setItems(data.data || data.items || []);
     } catch {
-      toast.error('មិនអាចទាញយកបណ្ណាល័យភ្លេងបានទេ');
+      toast.error('Failed to load background music library');
     } finally {
       setLoading(false);
     }
@@ -67,15 +67,15 @@ export default function BackgroundMusicPage() {
 
   const handleAnalyzeMusic = async () => {
     if (!movieId) {
-      toast.error('សូមជ្រើសរើសភាពយន្តជាមុនសិន');
+      toast.error('Please select a movie first');
       return;
     }
     setAnalyzing(true);
     try {
       await api.post(`/music/analyze/${movieId}`);
-      toast.success('AI បានជ្រើសរើសភ្លេងផ្ទៃក្រោយ & Ducking ដោយស្វ័យប្រវត្តិ!');
+      toast.success('AI selected background music & applied auto-ducking!');
     } catch (err) {
-      toast.error(err.response?.data?.message || 'មិនអាចវិភាគភ្លេងបានទេ');
+      toast.error(err.response?.data?.message || 'Failed to analyze music');
     } finally {
       setAnalyzing(false);
     }
@@ -83,7 +83,7 @@ export default function BackgroundMusicPage() {
 
   const handleInsertToTimeline = async (track) => {
     if (!movieId) {
-      toast.error('សូមជ្រើសរើសភាពយន្តជាមុនសិន');
+      toast.error('Please select a movie first');
       return;
     }
     try {
@@ -98,16 +98,16 @@ export default function BackgroundMusicPage() {
         endTime: track.duration || 60,
         volume: 0.3,
       });
-      toast.success(`បានបន្ថែម "${track.title}" ទៅកាន់ Track 4 (Music)!`);
+      toast.success(`Added "${track.title}" to Track 4 (Music)!`);
     } catch (err) {
-      toast.error(err.response?.data?.message || 'មិនអាចបន្ថែមទៅ Timeline បានទេ');
+      toast.error(err.response?.data?.message || 'Failed to add to timeline');
     }
   };
 
   const handleUpload = async (e) => {
     e.preventDefault();
     if (!file || !title.trim()) {
-      toast.error('សូមបញ្ចូលចំណងជើង និងជ្រើសរើសឯកសារភ្លេង');
+      toast.error('Please enter a title and select an audio file');
       return;
     }
     setUploading(true);
@@ -121,13 +121,13 @@ export default function BackgroundMusicPage() {
       await api.post('/music/upload', fd, {
         headers: { 'Content-Type': 'multipart/form-data' },
       });
-      toast.success('ផ្ទុកឡើងភ្លេងផ្ទៃក្រោយជោគជ័យ!');
+      toast.success('Background music uploaded successfully!');
       setUploadOpen(false);
       setTitle('');
       setFile(null);
       await loadMusic();
     } catch (err) {
-      toast.error(err.response?.data?.message || 'ការផ្ទុកឡើងបរាជ័យ');
+      toast.error(err.response?.data?.message || 'Upload failed');
     } finally {
       setUploading(false);
     }
@@ -136,10 +136,10 @@ export default function BackgroundMusicPage() {
   const handleDelete = async (id) => {
     try {
       await api.delete(`/music/${id}`);
-      toast.success('លុបភ្លេងជោគជ័យ');
+      toast.success('Track deleted');
       await loadMusic();
     } catch (err) {
-      toast.error(err.response?.data?.message || 'មិនអាចលុបបានទេ');
+      toast.error(err.response?.data?.message || 'Failed to delete track');
     }
   };
 
@@ -149,10 +149,10 @@ export default function BackgroundMusicPage() {
         <div>
           <h1 className="text-2xl font-bold text-[#f1f5f9] flex items-center gap-2.5">
             <Music className="w-6 h-6 text-[#10b981]" />
-            <span>ភ្លេងផ្ទៃក្រោយ (Background Music)</span>
+            <span>Background Music</span>
           </h1>
           <p className="text-sm text-[#94a3b8] mt-1">
-            បណ្ណាល័យភ្លេង 11 ប្រភេទ ជាមួយព័ត៌មានអាជ្ញាប័ណ្ណកម្មសិទ្ធិបញ្ញា និង AI Auto-Ducking
+            11 licensed music categories with copyright indicators and AI Auto-Ducking
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2.5">
@@ -166,7 +166,7 @@ export default function BackgroundMusicPage() {
           </Button>
           <Button onClick={() => setUploadOpen(true)}>
             <Upload className="w-4 h-4" />
-            <span>ផ្ទុកឡើងភ្លេង</span>
+            <span>Upload Music</span>
           </Button>
         </div>
       </div>
@@ -189,7 +189,7 @@ export default function BackgroundMusicPage() {
                 onChange={(e) => setCommercialOnly(e.target.checked)}
                 className="accent-[#10b981]"
               />
-              <span>ប្រើប្រាស់ពាណិជ្ជកម្មបាន (Commercial Use)</span>
+              <span>Commercial Use Allowed</span>
             </label>
             <label className="inline-flex items-center gap-2 cursor-pointer">
               <input
@@ -198,13 +198,13 @@ export default function BackgroundMusicPage() {
                 onChange={(e) => setNoAttributionOnly(e.target.checked)}
                 className="accent-[#10b981]"
               />
-              <span>មិនបាច់ដាក់ឈ្មោះម្ចាស់ (No Attribution Required)</span>
+              <span>No Attribution Required</span>
             </label>
           </div>
           <div className="w-full md:w-72">
             <Input
               icon={Search}
-              placeholder="ស្វែងរកភ្លេង..."
+              placeholder="Search music..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
             />
@@ -236,7 +236,7 @@ export default function BackgroundMusicPage() {
       ) : items.length === 0 ? (
         <Card className="py-12 text-center">
           <Music className="w-12 h-12 text-[#10b981] mx-auto mb-3 opacity-80" />
-          <p className="text-sm text-[#94a3b8]">មិនទាន់មានភ្លេងក្នុងប្រភេទនេះទេ។</p>
+          <p className="text-sm text-[#94a3b8]">No music tracks found in this category.</p>
         </Card>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -296,7 +296,7 @@ export default function BackgroundMusicPage() {
                   onClick={() => handleInsertToTimeline(track)}
                 >
                   <Plus className="w-3.5 h-3.5 text-[#10b981]" />
-                  <span>បន្ថែមទៅ Timeline (Track 4)</span>
+                  <span>Insert to Timeline (Track 4)</span>
                 </Button>
               </Card>
             );
@@ -307,11 +307,11 @@ export default function BackgroundMusicPage() {
       <Modal
         isOpen={uploadOpen}
         onClose={() => setUploadOpen(false)}
-        title="ផ្ទុកឡើងភ្លេងផ្ទៃក្រោយ (Upload Music)"
+        title="Upload Licensed Background Music"
       >
         <form onSubmit={handleUpload} className="space-y-4">
           <Input
-            label="ឈ្មោះបទភ្លេង *"
+            label="Track Title *"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             required
@@ -319,7 +319,7 @@ export default function BackgroundMusicPage() {
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="block text-xs font-medium text-[#cbd5e1] mb-1.5">
-                ប្រភេទ
+                Category
               </label>
               <select
                 value={uploadCategory}
@@ -334,20 +334,20 @@ export default function BackgroundMusicPage() {
               </select>
             </div>
             <Input
-              label="ប្រភេទអាជ្ញាប័ណ្ណ (License)"
+              label="License Type"
               value={licenseType}
               onChange={(e) => setLicenseType(e.target.value)}
               placeholder="CC0 / Royalty-Free"
             />
           </div>
           <Input
-            label="ប្រភព (Source)"
+            label="Source Name"
             value={sourceName}
             onChange={(e) => setSourceName(e.target.value)}
           />
           <div>
             <label className="block text-xs font-medium text-[#cbd5e1] mb-1.5">
-              ឯកសារភ្លេង (.mp3, .wav)
+              Audio File (.mp3, .wav)
             </label>
             <input
               type="file"
@@ -359,10 +359,10 @@ export default function BackgroundMusicPage() {
           </div>
           <div className="flex justify-end gap-2 pt-2">
             <Button variant="secondary" onClick={() => setUploadOpen(false)}>
-              បោះបង់
+              Cancel
             </Button>
             <Button type="submit" loading={uploading}>
-              ផ្ទុកឡើង
+              Upload
             </Button>
           </div>
         </form>

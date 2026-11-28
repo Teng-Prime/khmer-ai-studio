@@ -4,20 +4,52 @@ const wikimediaCommons = require('./WikimediaCommonsConnector');
 const tmdb = require('./TMDBConnector');
 const watchmode = require('./WatchmodeConnector');
 const directUrl = require('./DirectUrlConnector');
+const dramabox = require('./DramaBoxConnector');
+const nasaVideos = require('./NasaVideoConnector');
+const pexels = require('./PexelsVideoConnector');
+const pixabay = require('./PixabayVideoConnector');
+const { HtmlCatalogConnector } = require('./HtmlCatalogConnector');
+
+const AI_FILM_CATALOGS = [
+  ['aifilmflix', 'AI Film Flix', 'https://aifilmflix.com/'],
+  ['aitube', 'AITube', 'https://aitube.app/'],
+  ['inspirationworld', 'AI Inspiration World', 'https://inspirationworld.ai/en/short-films'],
+  ['cinemamarketplace', 'Cinema Marketplace AI', 'https://www.cinemamarketplace.com/watch-ai-movies'],
+  ['websooty', 'WebSooty Open Films', 'https://websooty.tech/'],
+  ['hollywood_ai', 'Hollywood.AI', 'https://hollywood.ai/'],
+  ['glu_tv', 'Glu.tv AI Videos', 'https://glu.tv/'],
+  ['runway_tv', 'Runway', 'https://runwayml.com/'],
+  ['deepstories', 'DeepStories', 'https://deepstories.com/'],
+  ['aimovieindex', 'AIMovieIndex', 'https://aimovieindex.com/'],
+];
 
 class SourceManager {
   constructor() {
     this.connectors = {
       internet_archive: internetArchive,
       wikimedia_commons: wikimediaCommons,
+      nasa_videos: nasaVideos,
+      pexels,
+      pixabay,
+      dramabox,
       tmdb,
       watchmode,
       direct_url: directUrl,
     };
+    for (const [key, displayName, baseUrl] of AI_FILM_CATALOGS) {
+      this.connectors[key] = new HtmlCatalogConnector(key, { displayName, baseUrl });
+    }
   }
 
-  getConnector(name) {
-    return this.connectors[name] || null;
+  getConnector(name, sourceRow = null) {
+    if (this.connectors[name]) return this.connectors[name];
+    if (sourceRow?.base_url) {
+      return new HtmlCatalogConnector(name, {
+        displayName: sourceRow.display_name || name,
+        baseUrl: sourceRow.base_url,
+      });
+    }
+    return null;
   }
 
   /**
@@ -43,7 +75,7 @@ class SourceManager {
     const sourceErrors = [];
 
     const tasks = targetSources.map(async (src) => {
-      const connector = this.getConnector(src.name);
+      const connector = this.getConnector(src.name, src);
       if (!connector) return;
 
       let jobId = null;
